@@ -168,4 +168,8 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTh
 const lb=document.getElementById('lang');if(lb){lb.textContent=AR?'English':'العربية';lb.onclick=()=>{localStorage.setItem(LK,AR?'en':'ar');location.reload()}}
 
 render();
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator){
+ let refreshing=false;const wasControlled=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wasControlled&&!refreshing){refreshing=true;location.reload()}});
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+}
