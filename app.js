@@ -35,14 +35,14 @@ const TABS=[['day',t('Today','اليوم')],['add',t("Add")],['plan',t('Plan','�
 function tabs(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${state.tab===k?'on':''}" data-t="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.tab=b.dataset.t;render();scrollTo(0,0)})}
 function render(){tabs();({day:vDay,add:vAdd,plan:vPlan,weight:vWeight,set:vSet})[state.tab]()}
-function ring(pct,over){const r=44,c=2*Math.PI*r,p=Math.min(1,pct);return `<svg class="ring" width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="#e2e9e6" stroke-width="11"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${over?'#dc2626':'#0f766e'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 55 55)"/></svg>`}
+function ring(pct,over){const r=44,c=2*Math.PI*r,p=Math.min(1,pct);return `<svg class="ring" width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" fill="none" style="stroke:var(--b)" stroke-width="11"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${over?'#dc2626':'#14b8a6'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 55 55)"/></svg>`}
 function vDay(){const T0=totals(state.date),g=S.goal,rem=g-T0.k;
  let h=`<h1>${t("Saraty")}</h1><div class="dn"><button class="icon" id="pv" aria-label="${t("Previous day")}">${AR?'›':'‹'}</button><b>${dateLabel(state.date)}</b><button class="icon" id="nx" aria-label="${t("Next day")}">${AR?'‹':'›'}</button></div>`;
  if(!g)h+=`<div class="msg warn">${t("You haven't set a calorie goal yet. Go to")} <a href="#" id="gs">${t('Settings','الإعدادات')}</a> ${t("and set it.")}</div>`;
  else h+=`<div class="card"><div class="sum">${ring(T0.k/g,rem<0)}<div><div class="small">${t("Remaining today")}</div><div class="big" style="color:${rem<0?'#dc2626':'inherit'}">${nu(Math.abs(Math.round(rem)))}</div><div class="small">${rem<0?t("kcal over goal"):t('kcal','سعرة حرارية')}</div></div></div>
  <div class="stats"><div><b>${nu(Math.round(g))}</b><span class="small">${t("Goal")}</span></div><div><b>${nu(Math.round(T0.k))}</b><span class="small">${t("Eaten")}</span></div></div></div>`;
 
- const mc=[[t("Protein"),T0.p,'#0f766e'],[t("Carbs"),T0.cb,'#f59e0b'],[t("Fat"),T0.f,'#dc2626']],tot=(T0.p*4+T0.cb*4+T0.f*9)||1,sh=[T0.p*4,T0.cb*4,T0.f*9];
+ const mc=[[t("Protein"),T0.p,'#14b8a6'],[t("Carbs"),T0.cb,'#f59e0b'],[t("Fat"),T0.f,'#dc2626']],tot=(T0.p*4+T0.cb*4+T0.f*9)||1,sh=[T0.p*4,T0.cb*4,T0.f*9];
  h+=`<div class="card"><div class="row"><b>${t("Macros")}</b><span class="small">${t("grams")}</span></div><div class="mac">${mc.map((m,i)=>`<div class="m"><div class="row"><span>${m[0]}</span><b>${fmt(m[1])} ${t("g")}</b></div><div class="bar"><i style="width:${Math.round(sh[i]/tot*100)}%;background:${m[2]}"></i></div></div>`).join('')}</div></div>`;
  MEALS.forEach(([k,n,e])=>{const its=dayItems(state.date).map((x,i)=>({...x,i})).filter(x=>x.m===k);const mk=its.reduce((a,x)=>a+x.k*x.q,0);
   h+=`<div class="card meal"><div class="row"><h3>${e} ${n}</h3><span><b>${nu(Math.round(mk))}</b> <span class="small">${t("kcal")}</span> <button class="icon" data-add="${k}" aria-label="${t("Add to")} ${n}">+</button></span></div>`;
@@ -85,7 +85,7 @@ function customSheet(){const sh=$('#sheet');sh.hidden=false;sh.innerHTML=`<div c
   const id=1000+Date.now()%1e9;S.custom.push({id,n,a:'',c:'My foods',s:$('#cs').value||t("serving"),k:Math.round(k),p:+$('#cp').value||0,cb:+$('#cb').value||0,f:+$('#cf').value||0});save();sh.hidden=true;state.q=n;vAdd()}}
 function vWeight(){const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);const cur=w.length?w[w.length-1].v:null,st=w.length?w[0].v:null;
  let h=`<h1>${t("Weight")}</h1><div class="card"><label class="f" style="margin-top:0">${t("Today's weight (kg)")}</label><div class="row"><input id="wv" type="number" step="0.1" inputmode="decimal" placeholder="${t("e.g. 84.5")}" value="${cur||''}"><button class="btn sm" id="wa">${t("Log")}</button></div></div>`;
- if(w.length){const ch=cur-st;h+=`<div class="card"><div class="stats" style="margin:0"><div><b>${fmt(st)}</b><span class="small">${t("Start")}</span></div><div><b>${fmt(cur)}</b><span class="small">${t("Now")}</span></div><div><b dir="ltr" style="color:${ch<0?'#0f766e':ch>0?'#dc2626':'inherit'}">${ch>0?'+':ch<0?'−':''}${fmt(Math.abs(ch))}</b><span class="small">${t("Change (kg)")}</span></div></div></div>`;
+ if(w.length){const ch=cur-st;h+=`<div class="card"><div class="stats" style="margin:0"><div><b>${fmt(st)}</b><span class="small">${t("Start")}</span></div><div><b>${fmt(cur)}</b><span class="small">${t("Now")}</span></div><div><b dir="ltr" style="color:${ch<0?'#14b8a6':ch>0?'#dc2626':'inherit'}">${ch>0?'+':ch<0?'−':''}${fmt(Math.abs(ch))}</b><span class="small">${t("Change (kg)")}</span></div></div></div>`;
   h+=`<div class="card">${chart(w)}</div><h2>${t("History")}</h2><div class="card">`+[...w].reverse().map(e=>`<div class="it"><div class="n">${dateLabel(e.d)}</div><div class="k">${fmt(e.v)} ${t("kg")}</div><button class="x" data-wd="${e.d}">✕</button></div>`).join('')+`</div>`}
  else h+=`<div class="empty">${t("Log your first weight to start the chart.")}</div>`;
  $('#app').innerHTML=h;$('#wa').onclick=()=>{const v=parseFloat($('#wv').value);if(!(v>20&&v<400)){alert('Enter a valid weight in kg');return}
@@ -94,10 +94,10 @@ function vWeight(){const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);const cur=w.
 function chart(w){const W=320,H=170,P=28;const vs=w.map(e=>e.v);let lo=Math.min(...vs)-1,hi=Math.max(...vs)+1;
  const t0=new Date(w[0].d).getTime(),t1=new Date(w[w.length-1].d).getTime();const X=e=>w.length<2||t1===t0?W/2:P+(new Date(e.d)-t0)/(t1-t0)*(W-2*P),Y=v=>H-P-(v-lo)/(hi-lo)*(H-2*P);
  const pts=w.map(e=>X(e)+','+Y(e.v)).join(' ');
- return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr"><line x1="${P}" y1="${H-P}" x2="${W-P/2}" y2="${H-P}" stroke="#e2e9e6"/><line x1="${P}" y1="${P/2}" x2="${P}" y2="${H-P}" stroke="#e2e9e6"/>
- <text x="2" y="${Y(hi)+4}" font-size="10" fill="#64756f">${fmt(hi)}</text><text x="2" y="${Y(lo)+4}" font-size="10" fill="#64756f">${fmt(lo)}</text>
- <polyline points="${pts}" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linejoin="round"/>${w.map(e=>`<circle cx="${X(e)}" cy="${Y(e.v)}" r="4" fill="#0f766e"/>`).join('')}
- <text x="${P}" y="${H-8}" font-size="10" fill="#64756f">${new Date(w[0].d).toLocaleDateString(LOC,{day:'numeric',month:'short'})}</text><text x="${W-P/2}" y="${H-8}" text-anchor="end" font-size="10" fill="#64756f">${new Date(w[w.length-1].d).toLocaleDateString(LOC,{day:'numeric',month:'short'})}</text></svg>`}
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr"><line x1="${P}" y1="${H-P}" x2="${W-P/2}" y2="${H-P}" style="stroke:var(--b)"/><line x1="${P}" y1="${P/2}" x2="${P}" y2="${H-P}" style="stroke:var(--b)"/>
+ <text x="2" y="${Y(hi)+4}" font-size="10" style="fill:var(--m)">${fmt(hi)}</text><text x="2" y="${Y(lo)+4}" font-size="10" style="fill:var(--m)">${fmt(lo)}</text>
+ <polyline points="${pts}" fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-linejoin="round"/>${w.map(e=>`<circle cx="${X(e)}" cy="${Y(e.v)}" r="4" fill="#14b8a6"/>`).join('')}
+ <text x="${P}" y="${H-8}" font-size="10" style="fill:var(--m)">${new Date(w[0].d).toLocaleDateString(LOC,{day:'numeric',month:'short'})}</text><text x="${W-P/2}" y="${H-8}" text-anchor="end" font-size="10" style="fill:var(--m)">${new Date(w[w.length-1].d).toLocaleDateString(LOC,{day:'numeric',month:'short'})}</text></svg>`}
 function suggest(p){if(!p||!p.w||!p.h||!p.a)return null;const bmr=10*p.w+6.25*p.h-5*p.a+(p.sex==='m'?5:-161);const tdee=bmr*p.act;
  let g=tdee+({lose:-500,keep:0,gain:300}[p.goal]||0);const floor=p.sex==='m'?1500:1200;return{tdee:Math.round(tdee),goal:Math.round(Math.max(g,floor)/10)*10}}
 function vSet(){const p=S.profile||{sex:'m',a:'',h:'',w:'',act:1.375,goal:'lose'};
@@ -109,7 +109,7 @@ function vSet(){const p=S.profile||{sex:'m',a:'',h:'',w:'',act:1.375,goal:'lose'
  <button class="btn" id="pcb" style="margin-top:12px">${t("Calculate")}</button><div id="pr"></div></div>
  <div class="card"><b>${t("Your data")}</b><p class="small">${t("Everything is stored on your phone only. No account, no internet needed.")}</p><div class="two"><button class="btn ghost sm" id="ex">${t("Export backup")}</button><button class="btn red sm" id="rs">${t("Erase everything")}</button></div></div>
  <div class="card"><b>${t("Nutrition sources")}</b><p class="small">${t("Ingredient values come from the")} USDA FoodData Central (SR Legacy). ${t("Each dish is calculated from its ingredient weights in an average home recipe and an estimated Egyptian serving. So the numbers are")} <b>${t("estimates")}</b>: ${t("Recipes and portions vary between homes and restaurants. For accuracy, weigh your food or add a food with your own values. You can cross-check Egyptian food composition tables from")} FAO/INFOODS. ${t("Sugarcane juice is approximated from sugar.")}</p></div>
- <div class="msg warn">${t("This app is for awareness only and is not a substitute for a doctor or dietitian. If you have diabetes, high blood pressure, are pregnant or under treatment, talk to a doctor before any diet.")}</div><p class="small" style="text-align:center">${t('Saraty 1.1','سعراتي ١٫١')}</p>`;
+ <div class="msg warn">${t("This app is for awareness only and is not a substitute for a doctor or dietitian. If you have diabetes, high blood pressure, are pregnant or under treatment, talk to a doctor before any diet.")}</div><p class="small" style="text-align:center">${t('Saraty 1.2','سعراتي ١٫٢')}</p>`;
  $('#gsv').onclick=()=>{S.goal=Math.max(0,Math.round(+$('#g').value||0));save();state.tab='day';render()};
  $('#pcb').onclick=()=>{const q={sex:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pc').value,goal:$('#pg').value};S.profile=q;save();const s=suggest(q);
   $('#pr').innerHTML=s?`<div class="msg">${t("You burn about")} <b>${nu(s.tdee)}</b> ${t("kcal a day. Suggested goal:")} <b>${nu(s.goal)}</b> ${t("kcal a day.")}</div><button class="btn sm" id="us">${t("Use this goal")}</button>`:`<div class="msg bad">${t("Fill in age, height and weight.")}</div>`;
@@ -160,6 +160,11 @@ function vPlan(){if(!state.pw)state.pw=planStart(today());const days=weekDays();
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert(t('Copied','اتنسخت')))};
  const c2=$('#cc2');if(c2)c2.onclick=()=>{Object.keys(S.checked).filter(k=>k.startsWith(state.pw+'|')).forEach(k=>delete S.checked[k]);save();vPlan()};
 }
+const _vSet=vSet;vSet=function(){_vSet();const m=localStorage.getItem('saraty.theme')||'system';const c=document.createElement('div');c.className='card';
+ c.innerHTML=`<b>${t('Theme','المظهر')}</b><div class="seg">${[['system',t('System','تلقائي (النظام)')],['light',t('Light','فاتح')],['dark',t('Dark','داكن')]].map(([k,n])=>`<button data-th="${k}" class="${m===k?'on':''}">${n}</button>`).join('')}</div>`;
+ $('#app').insertBefore(c,$('#app').children[1]);c.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{localStorage.setItem('saraty.theme',b.dataset.th);applyTheme();vSet()})};
+function applyTheme(){const m=localStorage.getItem('saraty.theme')||'system';const d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const c=document.querySelector('meta[name=theme-color]');if(c)c.content=d?'#0b1a17':'#0f766e'}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 const lb=document.getElementById('lang');if(lb){lb.textContent=AR?'English':'العربية';lb.onclick=()=>{localStorage.setItem(LK,AR?'en':'ar');location.reload()}}
 
 render();
