@@ -22,7 +22,7 @@ label.f{display:block;margin:10px 0 4px;color:var(--m);font-size:14px}
 .meal h3{margin:0;font-size:17px}.it{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--b)}.it:first-of-type{border-top:0}
 .it .n{flex:1}.it .n small{display:block;color:var(--m)}.it .k{font-weight:700;white-space:nowrap}
 .x{border:0;background:none;color:#9aa8a3;font-size:18px;padding:4px 8px}
-.res{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--b);width:100%;text-align:left;background:none;border-inline:0;border-top:0;font:inherit;color:inherit}
+.res{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--b);width:100%;text-align:start;background:none;border-inline:0;border-top:0;font:inherit;color:inherit}
 .res .n{flex:1}.res small{display:block;color:var(--m)}.res b{white-space:nowrap}
 #sheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end}#sheet[hidden]{display:none}
 #sheet .in{background:#fff;width:100%;max-width:560px;margin:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
@@ -35,3 +35,14 @@ nav button.on{color:var(--g);font-weight:700}nav svg{width:24px;height:24px;stro
 .empty{text-align:center;color:var(--m);padding:26px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 a{color:var(--g)}
+body{position:relative}
+.lang{position:absolute;top:14px;inset-inline-end:14px;z-index:5;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700}
+h1{padding-inline-end:84px}
+.seg{display:flex;background:#e6ecea;border-radius:14px;padding:3px;margin:8px 0}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:11px;font:inherit;font-size:14px;color:var(--m)}
+.seg button.on{background:#fff;color:var(--g);font-weight:700;box-shadow:0 1px 3px #0002}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--b)}
+.chk:first-child{border-top:0}.chk input{width:22px;height:22px;accent-color:var(--g);flex:none}
+.chk .n{flex:1}.chk .k{color:var(--m);white-space:nowrap}.chk.done .n{text-decoration:line-through;color:#9aa8a3}
+.rec{font-size:13px;color:var(--m);margin:6px 0 10px;line-height:1.7}
+nav button{font-size:11px}
