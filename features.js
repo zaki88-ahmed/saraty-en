@@ -137,7 +137,7 @@ function parseBackup(txt){let o;const NOP=['__proto__','constructor','prototype'
 function applyBackup(p,mode){localStorage.setItem('saraty.prev',JSON.stringify(S));const b=p.c;
  if(mode==='replace'){const n=Object.assign({goal:0,profile:null,log:{},weights:[],recent:[],custom:[],fav:[],plan:{},checked:{}},b);S=n;S.lastBackup=S.lastBackup||0}
  else{Object.keys(b.log).forEach(d=>{if(!isLogged(d))S.log[d]=b.log[d]});const have=new Set(S.weights.map(e=>e.d));b.weights.forEach(e=>{if(!have.has(e.d))S.weights.push(e)});const ci=new Set(S.custom.map(f=>f.id));b.custom.forEach(f=>{if(!ci.has(f.id))S.custom.push(f)});
-  S.fav=[...new Set([...(S.fav||[]),...b.fav])];Object.keys(b.water||{}).forEach(d=>{if(!(d in S.water))S.water[d]=b.water[d]});if(!S.goal&&b.goal)S.goal=b.goal;if(!S.profile&&b.profile)S.profile=b.profile;if(!S.wg&&b.wg)S.wg=b.wg;Object.assign(S.badges||{},b.badges||{},S.badges||{})}
+  S.fav=[...new Set([...(S.fav||[]),...b.fav])];Object.keys(b.water||{}).forEach(d=>{if(!(d in S.water))S.water[d]=b.water[d]});if(!S.goal&&b.goal)S.goal=b.goal;if(!S.profile&&b.profile)S.profile=b.profile;if(!S.wg&&b.wg)S.wg=b.wg;Object.assign(S.badges||{},b.badges||{},S.badges||{});EXTRA.forEach(k=>{if(b[k]&&!S[k])S[k]=b[k]})}
  SXD();save()}
 function restoreFlow(txt){const p=parseBackup(txt);if(p.err){alert(p.err);return}
  sheet(`${sHead(X('استعادة نسخة','Restore backup'))}<div class="msg">${X('لقينا في النسخة:','Found in this backup:')} <b>${nu(p.days)}</b> ${X('يوم','days')} · <b>${nu(p.items)}</b> ${X('أكلة مسجّلة','logged foods')} · <b>${nu(p.w)}</b> ${X('وزن','weights')}${p.cu?' · <b>'+nu(p.cu)+'</b> '+X('أكلة من عندك','custom foods'):''}${p.when?'<br><span class="small">'+X('اتعملت: ','Made: ')+new Date(p.when).toLocaleString(LOC)+'</span>':''}</div>
@@ -214,3 +214,17 @@ function vMore(){const sub=state.sub;const fn={plans:vPlans,recipes:vRecipes,com
 function dayExtras(){SXD();const c=checkBadges();return missedBanner()+backupBanner()+streakCard(c)+waterCard()+(window.DX||[]).map(f=>{try{return f()}catch(e){return''}}).join('')}
 function bindDayExtras(){bindWater();bindBanner();(window.DXB||[]).forEach(f=>{try{f()}catch(e){}});const s=$('#stk');if(s)s.onclick=()=>{state.tab='more';state.sub='badges';render()}}
 function initExtras(){SXD();(window.INIT||[]).forEach(f=>{try{f()}catch(e){}});initPersist();scheduleRem();setTimeout(checkMissed,800)}
+
+/* ---------- 14. one-time import from the old Arabic-only app (same origin, key saraty.v1) ---------- */
+function migrateOld(){
+ let raw=null;try{raw=localStorage.getItem('saraty.v1')}catch(e){return}
+ if(!raw)return;
+ let h=5381;for(let i=0;i<raw.length;i++)h=((h<<5)+h+raw.charCodeAt(i))|0;const sig=raw.length+':'+h;
+ if(localStorage.getItem('saraty.mig')===sig)return;
+ const first=!localStorage.getItem('saraty.mig');
+ let p;try{p=parseBackup(raw)}catch(e){return}
+ if(!p||p.err){localStorage.setItem('saraty.mig',sig);return}
+ SXD();const has=Object.keys(S.log||{}).length||(S.weights||[]).length||S.profile||S.goal;
+ applyBackup(p,has?'merge':'replace');
+ localStorage.setItem('saraty.mig',sig);
+ setTimeout(()=>{try{toast(X('اتنقلت بياناتك من سعراتي القديم','Your data from the old Arabic Saraty was imported'))}catch(e){}},700)}
