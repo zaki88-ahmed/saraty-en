@@ -4,7 +4,7 @@ const FB={apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39
 const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/',MK='saraty.sync',MAXB=800000;
 const rd=()=>{try{return JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){return{}}};
 const wr=m=>{try{localStorage.setItem(MK,JSON.stringify(m))}catch(e){}};
-let M=rd(),sdk=null,user=null,busy=false,applying=false,timer=null,msg='',err='';
+let M=rd(),sdk=null,user=null,busy=false,applying=false,timer=null,msg='',err='',ecode='',cst=null;
 /* dirty tracking: any write to the app data key marks local as changed */
 const _si=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_si.call(this,k,v);if(this===localStorage&&k===KEY&&!applying&&M.uid){M.dirty=Date.now();_si.call(localStorage,MK,JSON.stringify(M));sched()}};
@@ -18,7 +18,7 @@ const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('
 async function sync(first){if(!user||busy||!navigator.onLine)return;busy=true;err='';draw();
  try{const snap=await TO(sdk.fs.getDoc(ref()),25000);const cloud=snap.exists()?snap.data():null;let cd=null;
   if(cloud&&typeof cloud.d==='string'){const p=parseBackup(JSON.stringify({app:'saraty',v:2,data:JSON.parse(cloud.d)}));if(p.err)throw new Error('cloud data invalid');cd=p}
-  const cu=cloud?+cloud.u||0:0,localDirty=M.dirty&&M.dirty>(M.synced||0),cloudNew=cu>(M.cloudU||0);let did='';
+  const cu=cloud?+cloud.u||0:0;cst=cd?{nd:Object.keys(cd.c.log||{}).length,u:cu,n:+cloud.n||0}:{none:1};const localDirty=M.dirty&&M.dirty>(M.synced||0),cloudNew=cu>(M.cloudU||0);let did='';
   applying=true;
   try{
    if(cd&&cloudNew){
@@ -31,13 +31,13 @@ async function sync(first){if(!user||busy||!navigator.onLine)return;busy=true;er
    const body=strip();if(body.length>MAXB){throw new Error(X('البيانات كبرت عن حد المزامنة.','Your data is too large to sync.'))}
    const now=Date.now();await TO(sdk.fs.setDoc(ref(),{d:body,u:now,ver:1,n:body.length}),25000);M.cloudU=now;did=did||'pushed'}
   else M.cloudU=cu||M.cloudU;
-  M.synced=Date.now();M.dirty=0;M.last=M.synced;wr(M);
+  ecode='';M.synced=Date.now();M.dirty=0;M.last=M.synced;wr(M);
   if(did==='pulled'||did==='merged'){render()}
   {const nd=cd?Object.keys(cd.c.log||{}).length:0;const info=cd?X(' النسخة السحابية: ',' Cloud copy: ')+nd+X(' يوم، ',' days, ')+((cd.c.custom||[]).length)+X(' أكلة من عندك',' own foods'):'';msg=(did==='pulled'?X('جبت بيانات من السحابة.','Loaded data from the cloud.'):did==='merged'?X('دمجت بياناتك مع السحابة.','Merged with the cloud copy.'):did==='pushed'?X('رفعت بياناتك للسحابة.','Uploaded your data to the cloud.'):X('محدّث.','Up to date.'))+info}
- }catch(e){err=(e&&e.code==='permission-denied')?X('مفيش صلاحية. سجّل خروج وادخل تاني.','Permission denied. Sign out and in again.'):(navigator.onLine?X('المزامنة فشلت: ','Sync failed: ')+String((e&&e.message)||e).slice(0,80):X('مفيش إنترنت. هتتزامن لما يرجع.','Offline. It will sync when you are back online.'))}
+ }catch(e){ecode=String((e&&e.code)||(e&&e.message)||e).slice(0,40);err=(e&&e.code==='permission-denied')?X('مفيش صلاحية. سجّل خروج وادخل تاني.','Permission denied. Sign out and in again.'):(navigator.onLine?X('المزامنة فشلت: ','Sync failed: ')+String((e&&e.message)||e).slice(0,80):X('مفيش إنترنت. هتتزامن لما يرجع.','Offline. It will sync when you are back online.'))}
  busy=false;draw()}
 async function login(){err='';msg='';try{await load();const prov=new sdk.au.GoogleAuthProvider();try{await sdk.au.signInWithPopup(sdk.auth,prov)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){M.pend=1;wr(M);await sdk.au.signInWithRedirect(sdk.auth,prov)}else if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')){}else throw e}}
- catch(e){err=(e&&e.code)?X('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String(e.code).slice(0,60):X('مقدرتش أحمّل تسجيل جوجل. اتأكد من الإنترنت وجرّب تاني.','Could not load Google sign-in. Check your internet and try again.')}draw()}
+ catch(e){ecode=String((e&&e.code)||(e&&e.message)||e).slice(0,40);err=(e&&e.code)?X('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String(e.code).slice(0,60):X('مقدرتش أحمّل تسجيل جوجل. اتأكد من الإنترنت وجرّب تاني.','Could not load Google sign-in. Check your internet and try again.')}draw()}
 async function logout(){try{await load();await sdk.au.signOut(sdk.auth)}catch(e){}user=null;M={};wr(M);msg=X('سجّلت خروج. بياناتك لسه على الجهاز ده.','Signed out. Your data stays on this device.');draw()}
 async function del(){if(!confirm(X('تمسح حسابك وكل بياناتك من السحابة؟ بياناتك على الجهاز دا هتفضل.','Delete your account and all your cloud data? Data on this device stays.')))return;
  try{await load();if(!user)return;try{await sdk.fs.deleteDoc(ref())}catch(e){}
@@ -51,7 +51,7 @@ async function syncNow(){msg='';err='';if(!navigator.onLine){err=X('مفيش إ�
 function draw(){const el=document.getElementById('acct');if(!el)return;const signed=!!(user||M.uid);
  el.innerHTML=`<b>${X('الحساب والمزامنة','Account & sync')}</b>`+(signed?`<p class="small">${X('داخل بـ ','Signed in as ')}<b dir="ltr">${esc((user&&user.email)||M.email||'')}</b>${M.last?'<br>'+X('آخر مزامنة: ','Last sync: ')+new Date(M.last).toLocaleString(AR?'ar-EG':'en-GB'):''}</p><div class="two"><button class="btn sm" id="sy">${busy?'…':X('زامن دلوقتي','Sync now')}</button><button class="btn ghost sm" id="lo">${X('تسجيل خروج','Sign out')}</button></div><button class="btn red sm" id="da" style="margin-top:8px">${X('امسح حسابي وبياناتي من السحابة','Delete my account and cloud data')}</button>`
   :`<p class="small">${X('اختياري. سجّل بجوجل علشان بياناتك تتزامن بين موبايلاتك. التطبيق شغال من غير حساب.','Optional. Sign in with Google to sync your data across devices. The app works fine without an account.')}</p><button class="btn" id="li">${X('سجّل بجوجل','Sign in with Google')}</button>`)
-  +`<p class="small">${X('بيتزامن: أكلك ووزنك وأهدافك وأكلاتك. مفتاح Gemini عمره ما بيتزامن. محتاج إنترنت وقت المزامنة فقط. وانت داخل، "امسح كل حاجة" بيمسح النسخة المتزامنة كمان.','Synced: your log, weight, goals and own foods. Your Gemini key is never synced. Internet is needed only while syncing. While signed in, "Erase everything" also erases your synced copy.')}</p>`+`<p class="small" dir="ltr" style="opacity:.7">Build v34 · 1.6.3</p>`+(msg?`<div class="msg">${esc(msg)}</div>`:'')+(err?`<div class="msg bad">${esc(err)}</div>`:'');
+  +`<p class="small">${X('بيتزامن: أكلك ووزنك وأهدافك وأكلاتك. مفتاح Gemini عمره ما بيتزامن. محتاج إنترنت وقت المزامنة فقط. وانت داخل، "امسح كل حاجة" بيمسح النسخة المتزامنة كمان.','Synced: your log, weight, goals and own foods. Your Gemini key is never synced. Internet is needed only while syncing. While signed in, "Erase everything" also erases your synced copy.')}</p>`+`<p class="small" dir="ltr" style="opacity:.7;word-break:break-all">Build v36 · 1.6.5 · id …${esc(((user&&user.uid)||M.uid||'none').slice(-5))} · cloud: ${cst?(cst.none?'no copy':cst.nd+' days, '+cst.n+' B, '+new Date(cst.u).toLocaleTimeString('en-GB')):'not checked'} · error: ${esc(ecode||'none')}</p>`+(msg?`<div class="msg">${esc(msg)}</div>`:'')+(err?`<div class="msg bad">${esc(err)}</div>`:'');
  const b=(id,f)=>{const x=document.getElementById(id);if(x)x.onclick=f};b('li',login);b('lo',logout);b('sy',syncNow);b('da',del)}
 const _vS=vSet;vSet=function(){_vS();const app=document.getElementById('app');if(!app||document.getElementById('acct'))return;const c=document.createElement('div');c.className='card';c.id='acct';const bk=document.getElementById('bkp');const at=bk&&bk.closest('.card');at?at.parentNode.insertBefore(c,at):app.appendChild(c);draw()};
 /* resume session silently if one was used before on this device */
