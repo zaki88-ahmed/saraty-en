@@ -151,3 +151,15 @@ nav button.on::before{height:4px;width:32px;background:#0f766e}
 :root[data-theme=dark] nav button{color:#c9d8d3}
 :root[data-theme=dark] nav button.on{color:#5eead4;font-weight:800}
 :root[data-theme=dark] nav button.on::before{background:#5eead4}
+
+/* v41 account card (AdminLTE-style) */
+.acct2{border:1px solid var(--b);border-inline-start:4px solid #0f766e;border-radius:14px}
+.ac-h{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.ac-logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;font-weight:800;font-size:20px;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 12px rgba(15,118,110,.3)}
+.ac-h b{display:block;font-size:17px}
+.ac-pill{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa8a3;margin-top:4px}
+.ac-pill.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.25)}
+.btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f2937;border:1px solid #cbd5d1;font-weight:700}
+:root[data-theme=dark] .btn.gbtn{background:#f8fafc;color:#111}
+.acct2 .msg{border-radius:10px;padding:10px 12px;border:1px solid rgba(15,118,110,.35);background:rgba(15,118,110,.10);margin-top:8px}
+.acct2 .msg.bad{border-color:rgba(205,80,95,.5);background:rgba(205,80,95,.12);color:var(--bdt,#991b1b)}
