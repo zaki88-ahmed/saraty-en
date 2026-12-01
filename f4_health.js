@@ -15,7 +15,7 @@ function view(){const host=$('#sub')||$('#app'),h=HS(),t=tg(),d=state.date,o=day
  <label class="small" style="margin-top:8px;display:block">${X('الهدف','Preset')}</label><select id="hc">${opt([['general',X('عام','General healthy eating')],['bp',X('صوديوم أقل','Lower sodium')],['diabetes',X('سكر وكارب أقل','Lower sugar and carbs')]],h.cond)}</select></div>`;
  s+=`<div class="card"><b>${dateLabel(d)}</b>${bar(L.f,o.f,t.f,'g',false)}${bar(L.n,o.n,t.n,'mg',true)}${bar(L.s,o.s,t.s,'g',true)}`;
  if(o.miss)s+=`<div class="small">${X('مش محسوب: '+nu(o.miss)+' أكلة من غير بيانات (مخصصة أو باركود أو صورة).',nu(o.miss)+' item(s) without data are not counted (custom, scanned or photo).')}</div>`;
- const top=(k)=>o.items.slice().sort((a,b)=>b[k]-a[k]).filter(x=>x[k]>0).slice(0,2).map(x=>esc(x.x.n)+' ('+nu(Math.round(x[k]))+')').join('، ');
+ const top=(k)=>o.items.slice().sort((a,b)=>b[k]-a[k]).filter(x=>x[k]>0).slice(0,2).map(x=>esc(dn(x.x))+' ('+nu(Math.round(x[k]))+')').join('، ');
  if(o.items.length)s+=`<div class="small" style="margin-top:6px">${X('أعلى صوديوم: ','Most sodium: ')}${top('n')||'-'}<br>${X('أعلى سكريات: ','Most sugars: ')}${top('s')||'-'}</div>`;
  s+=`</div>`;
  if(t.cm){const by={};(S.log[d]||[]).forEach(x=>{by[x.m]=(by[x.m]||0)+x.cb*x.q});s+=`<div class="card"><b>${X('كربوهيدرات كل وجبة','Carbs per meal')}</b><div class="small">${X('حد إرشادي تقريبي: '+nu(t.cm)+' جم للوجبة. اتفق مع دكتورك على رقمك.','Rough guide: about '+t.cm+' g per meal. Agree your own number with your doctor.')}</div>${MEALS.map(m=>{const v=by[m[0]]||0;return`<div class="row small" style="padding:3px 0"><span>${m[2]} ${m[1]}</span><b style="color:${v>t.cm?'#dc2626':'inherit'}">${nu(Math.round(v))} ${X('جم','g')}${v>t.cm?' ⚠️':''}</b></div>`}).join('')}</div>`}
