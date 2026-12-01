@@ -122,7 +122,7 @@ function amt(n,g){if(n==='Eggs'||n==='بيض')return nu(Math.max(1,Math.round(g/
 function planStart(d){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+1)%7));return dkey(x)}
 function weekDays(){const s=state.pw||planStart(today());return [...Array(7)].map((_,i)=>{const x=new Date(s+'T12:00:00');x.setDate(x.getDate()+i);return dkey(x)})}
 const PASTMSG=()=>t('You can only plan for today or a future day.','تقدر تخطط لليوم أو لأيام جاية بس.');
-function planDaysOk(){let a=weekDays().filter(d=>d>=today());if(!a.length){const x=new Date(today()+'T12:00:00');a=[...Array(7)].map((_,i)=>{const y=new Date(x);y.setDate(y.getDate()+i);return dkey(y)})}return a}
+function planDaysOk(){const x=new Date(today()+'T12:00:00');return [...Array(14)].map((_,i)=>{const y=new Date(x);y.setDate(y.getDate()+i);return dkey(y)})}
 function planAdd(d,m,id,q){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<today()){alert(PASTMSG());return false}S.plan[d]=S.plan[d]||{};(S.plan[d][m]=S.plan[d][m]||[]).push({id,q});save();return true}
 function planItems(d){const o=[];const p=S.plan[d]||{};MEALS.forEach(([m])=>(p[m]||[]).forEach((x,i)=>o.push({m,i,d,...x})));return o}
 function shiftWeek(n){const x=new Date((state.pw||planStart(today()))+'T12:00:00');x.setDate(x.getDate()+7*n);state.pw=dkey(x);render()}
