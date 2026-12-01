@@ -1,13 +1,13 @@
 'use strict';
 /* Saraty features part 2: add-food tools (1 photo, 2 voice, 3 barcode). */
-function toolsRow(){return `<div class="tools"><button class="tool" id="t-ph"><span>📷</span>${X('صورة','Photo')}</button><button class="tool" id="t-vo"><span>🎤</span>${X('صوت','Voice')}</button><button class="tool" id="t-bc"><span>▮▯</span>${X('باركود','Barcode')}</button></div>`}
+function toolsRow(){return `<div class="tools"><button class="tool" id="t-ph"><span>📷</span>${X('صورة','Photo')}</button><button class="tool" id="t-vo"><span>🎤</span>${X('صوت','Voice')}</button><button class="tool" id="t-bc"><span><svg class="bci" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h3v14h-3zM15 5h1v14h-1zM18 5h1.5v14H18zM21 5h1v14h-1z"/></svg></span>${X('باركود','Barcode')}</button></div>`}
 function bindTools(){const a=$('#t-ph');if(!a)return;a.onclick=photoSheet;$('#t-vo').onclick=voiceSheet;$('#t-bc').onclick=barcodeSheet}
 /* ---- shared matcher ---- */
-function nums(){const m={};[['واحد',1],['واحده',1],['اتنين',2],['اثنين',2],['تنين',2],['تلاته',3],['تلات',3],['ثلاثه',3],['اربعه',4],['اربع',4],['خمسه',5],['خمس',5],['سته',6],['ست',6],['نص',.5],['نصف',.5],['ربع',.5],['one',1],['two',2],['three',3],['four',4],['five',5],['six',6],['half',.5]].forEach(([k,v])=>m[normAr(k)]=v);return m}
+function nums(){const m={};[['واحد',1],['واحده',1],['اتنين',2],['اثنين',2],['تنين',2],['تلاته',3],['تلات',3],['ثلاثه',3],['ثلاث',3],['سبعه',7],['سبع',7],['تمانيه',8],['تسعه',9],['عشره',10],['اربعه',4],['اربع',4],['خمسه',5],['خمس',5],['سته',6],['ست',6],['نص',.5],['نصف',.5],['ربع',.5],['one',1],['two',2],['three',3],['four',4],['five',5],['six',6],['seven',7],['eight',8],['nine',9],['ten',10],['half',.5]].forEach(([k,v])=>m[normAr(k)]=v);return m}
 let _NW=null;const NUMWf=()=>_NW||(_NW=nums());
-let _UN=null;const UNITSf=()=>_UN||(_UN=new Set(['كوبايه','كوب','كاسه','طبق','رغيف','ساندوتش','سندوتش','قطعه','حته','معلقه','علبه','حبه','وجبه','شويه','من','cup','cups','glass','glasses','plate','plates','slice','slices','piece','pieces','bowl','bowls','sandwich','sandwiches','of','some','a','an','the','serving','servings','spoon','spoons','can','bottle','loaf','loaves'].map(normAr)));
+let _UN=null;const UNITSf=()=>_UN||(_UN=new Set(['كوبايه','كوب','كاسه','طبق','رغيف','ساندوتش','سندوتش','قطعه','حته','معلقه','علبه','حبه','وجبه','شويه','من','cup','cups','glass','glasses','plate','plates','slice','slices','piece','pieces','bowl','bowls','sandwich','sandwiches','of','some','a','an','the','serving','servings','فطرت','فطرنا','اتغديت','تغديت','اتعشيت','تعشيت','اكلت','كلت','شربت','اكلنا','وجبه','ate','had','drank','i','just','for','my','spoon','spoons','can','bottle','loaf','loaves'].map(normAr)));
 const DUAL={'كوبايتين':'','رغيفين':'','بيضتين':'بيض','طبقين':'','ساندوتشين':'','قطعتين':'','حبتين':'','كوبين':'','حتتين':'','كاستين':''};
-const SYN={'لبن':25,'عيش':15,'رز':51,'بيض':6,'بيضه':6,'شاي':130,'قهوه':134,'فول':1,'طعميه':4,'فراخ':73,'فرخه':73,'لحمه':72,'سمك':82,'عصير':136,'زبادي':23,'جبنه':11,'مكرونه':53,'شوربه':56,'سلطه':89,'بطاطس':98,'موز':147,'عدس':56,
+const SYN={'fish':82,'koftah':69,'kofta':69,'kofte':69,'fried fish':83,'سمك مقلي':83,'لبن':25,'عيش':15,'رز':51,'بيض':6,'بيضه':6,'شاي':130,'قهوه':134,'فول':1,'طعميه':4,'فراخ':73,'فرخه':73,'لحمه':72,'سمك':82,'عصير':136,'زبادي':23,'جبنه':11,'مكرونه':53,'شوربه':56,'سلطه':89,'بطاطس':98,'موز':147,'عدس':56,
  milk:25,bread:15,rice:51,egg:6,eggs:6,tea:130,coffee:134,ful:1,chicken:73,fish:82,juice:136,yogurt:23,cheese:11,pasta:53,soup:56,salad:89,potatoes:98,fries:98,banana:147,lentils:56,lentil:56,potatoe:98,frie:98,water:132};
 function wordsOf(s){return normAr(s).split(/[\s\-\/()،,]+/).filter(Boolean)}
 const stripAl=w=>/^[a-z]{4,}s$/.test(w)?w.slice(0,-1):(w.length>3&&w.startsWith('ال')?w.slice(2):w);
@@ -17,9 +17,9 @@ function matchFoods(q,n){const qw=wordsOf(q).map(stripAl).filter(Boolean);if(!qw
  const sc=foodIndex().map(e=>{let s=0;const inN=qw.filter(w=>e.nw.some(x=>x===w||(w.length>2&&x.startsWith(w)))).length,inA=qw.filter(w=>e.nw.concat(e.aw).some(x=>x===w||(w.length>2&&x.startsWith(w)))).length;
   if(e.nm===full)s=100;else if(inN===qw.length)s=70+(e.nw.length===qw.length?10:0);else if(inA===qw.length)s=50;else if(inA>0)s=15+25*inA/qw.length;
   if(s){if(rc.includes(e.f.id))s+=4;s-=e.ln/100}return[e.f,s]}).filter(x=>x[1]>10).sort((a,b)=>b[1]-a[1]);
- const out=sc.slice(0,n||4).map(x=>x[0]);const sid=SYN[qw.join(' ')]||SYN[qw[0]];if(sid&&qw.length===1){const f=byId(sid);if(f){const i=out.findIndex(x=>x.id===sid);if(i>0)out.splice(i,1);if(i!==0)out.unshift(f)}}
+ const out=sc.slice(0,n||4).map(x=>x[0]);const sid=SYN[qw.join(' ')]||SYN[qw[0]];if(sid&&(qw.length===1||SYN[qw.join(' ')])){const f=byId(sid);if(f){const i=out.findIndex(x=>x.id===sid);if(i>0)out.splice(i,1);if(i!==0)out.unshift(f)}}
  return out.slice(0,n||4)}
-const WSTART=()=>{const s=new Set();foodIndex().forEach(e=>e.nw.concat(e.aw).forEach(w=>{if(w.startsWith('و'))s.add(w)}));return s};
+const WSTART=()=>{const all=new Set();foodIndex().forEach(e=>e.nw.concat(e.aw).forEach(w=>all.add(w)));const s=new Set();all.forEach(w=>{if(w.startsWith('و')&&!all.has(w.slice(1)))s.add(w)});return s};
 function parseSpeech(text){const ws=WSTART();let t=normAr(text).replace(/[،,؛;+\n]/g,' | ').replace(/\s+/g,' ');const toks=[];
  t.split(' ').forEach(w=>{if(!w)return;if(w==='|'||w==='و'||w==='and'||w==='plus'||w==='with'||w==='then'||w==='مع'||w==='وبعدين'||w==='بعد'){toks.push('|');return}
   if(AR&&w.length>=3&&w[0]==='و'&&!ws.has(w)&&!NUMWf()[w]&&!DUAL[w]){toks.push('|');toks.push(w.slice(1));return}toks.push(w)});
@@ -57,7 +57,7 @@ async function offLookup(code){const c=bcCache();if(c[code])return{p:c[code],cac
  const cc=bcCache();cc[code]=p;const ks=Object.keys(cc);if(ks.length>60)delete cc[ks[0]];try{localStorage.setItem(BCK,JSON.stringify(cc))}catch(e){}return{p}}
 function barcodeSheet(){let stream=null,stop=false,timer=null;const hasBD='BarcodeDetector'in window;
  const cleanup=()=>{stop=true;clearTimeout(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
- sheet(`${sHead('▮▯ '+X('باركود المنتج','Product barcode'))}<div id="bcv"></div><div class="row" style="gap:8px;margin-top:8px"><input id="bcn" inputmode="numeric" placeholder="${X('أو اكتب رقم الباركود','Or type the barcode number')}"><button class="btn sm" id="bcg">${X('دوّر','Look up')}</button></div>
+ sheet(`${sHead('<svg class="bci" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h3v14h-3zM15 5h1v14h-1zM18 5h1.5v14H18zM21 5h1v14h-1z"/></svg> '+X('باركود المنتج','Product barcode'))}<div id="bcv"></div><div class="row" style="gap:8px;margin-top:8px"><input id="bcn" inputmode="numeric" placeholder="${X('أو اكتب رقم الباركود','Or type the barcode number')}"><button class="btn sm" id="bcg">${X('دوّر','Look up')}</button></div>
  <div class="small" id="bcs" style="margin:8px 0">${X('محتاج إنترنت. القيم من قاعدة Open Food Facts المفتوحة وممكن تكون ناقصة أو قديمة.','Needs internet. Data from the open Open Food Facts database; it may be incomplete or out of date.')}</div><div id="bcr"></div>`,sh=>{
   const close=sh.querySelector('[data-close]');close.onclick=()=>{cleanup();closeSheet()};const st=$('#bcs');
   const go=async code=>{code=String(code).replace(/\D/g,'');if(code.length<6){st.textContent=X('الرقم قصير.','That number is too short.');return}cleanup();$('#bcv').innerHTML='';st.textContent=X('بدوّر...','Looking up...');
