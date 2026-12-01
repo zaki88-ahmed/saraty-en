@@ -69,7 +69,7 @@ function hero(now){const c=counter(now),r=RS();if(c.st==='x')return`<div class="
  const lbl={pre:X('باقي على أذان الفجر (نهاية السحور)','Until fajr (suhoor ends)'),fast:X('باقي على أذان المغرب (الفطار)','Until maghrib (iftar)'),post:X('باقي على فجر بكرة','Until tomorrow\'s fajr')}[c.st];
  const h=c.st==='fast'?`<div class="small">${X('عدّاد الصيام','Fasting counter')}: <b>${dur(c.el)}</b> ${X('صايم','elapsed')}</div><div class="fbar"><i style="width:${Math.round(c.pct*100)}%"></i></div>`:'';
  return`<div class="small">${lbl}</div><div class="big ramc" id="ramt">${dur(c.left)}</div>${h}`}
-function tick(){const e=$('#ramlive');if(!e)return;e.innerHTML=hero(Date.now());const m=$('#ramchip');if(m)m.innerHTML=chipTxt()}
+function tick(){if(typeof $!=='function')return;const e=$('#ramlive');if(!e)return;e.innerHTML=hero(Date.now());const m=$('#ramchip');if(m)m.innerHTML=chipTxt()}
 function chipTxt(){const c=counter(Date.now());if(c.st==='x')return'';return c.st==='fast'?X('الفطار بعد ','Iftar in ')+dur(c.left):c.st==='pre'?X('الفجر بعد ','Fajr in ')+dur(c.left):X('السحور بعد ','Suhoor in ')+dur(c.left)}
 setInterval(tick,1000);
 function vol(d){const x=new Date(d.getTime()+RS().off*864e5),h=hij(d,RS().off);if(h.month===9)return'';const dw=x.getDay();if(dw===1||dw===4)return X('النهارده '+(dw===1?'الاتنين':'الخميس')+': يوم صيام تطوع','Today is a Monday/Thursday voluntary fast day');if(h.day>=13&&h.day<=15)return X('النهارده من الأيام البيض (١٣-١٥)','Today is one of the White Days (13-15)');return''}
