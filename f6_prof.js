@@ -1,13 +1,14 @@
 /* Profile tab: age, height, weight, aim, calorie goal, account and sync. Offline-first. Replaces the Settings button in the bar; Settings stays reachable from here. */
 (window.INIT=window.INIT||[]).push(function(){
 const _tx=window.TABX;
-window.TABX=T=>{let o=_tx?_tx(T):T;ICONS.prof='<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>';return o.map(x=>x[0]==='set'?['prof',X('حسابي','Profile')]:x)};
+window.TABX=T=>{let o=_tx?_tx(T):T;ICONS.prof='<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>';o=o.filter(x=>x[0]!=='set');const it=['prof',X('حسابي','Profile')];if(AR)o.unshift(it);else o.push(it);return o};
 window.TABV=window.TABV||{};
 const AIMS=[['lose',X('أخس','Lose weight')],['keep',X('أثبّت وزني','Maintain weight')],['gain',X('أزوّد','Gain weight')]];
 function view(){
  const p=S.profile||{sex:'m',a:'',h:'',w:'',act:1.375,goal:'lose'};
  const lw=(S.weights||[]).length?S.weights[S.weights.length-1]:null;const wv=p.w||(lw&&(lw.v)||'');
  $('#app').innerHTML=`<h1>${X('حسابي','Profile')}</h1>
+ <div class="card" id="acct"></div>
  <div class="card"><b>${X('عنك','About you')}</b><p class="small">${X('بتتحفظ على موبايلك. بنحسب بيها هدفك المقترح.','Saved on your phone. Used to suggest your goal.')}</p>
  <div class="two"><div><label class="f" for="pfs">${X('النوع','Sex')}</label><select id="pfs"><option value="m" ${p.sex!=='f'?'selected':''}>${X('راجل','Male')}</option><option value="f" ${p.sex==='f'?'selected':''}>${X('ست','Female')}</option></select></div>
  <div><label class="f" for="pfa">${X('السن','Age')}</label><input id="pfa" type="number" inputmode="numeric" value="${esc(p.a)}"></div>
@@ -16,7 +17,6 @@ function view(){
  <label class="f" for="pfg">${X('عايز إيه؟','Your aim')}</label><select id="pfg">${AIMS.map(a=>`<option value="${a[0]}" ${p.goal===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select>
  <label class="f" for="pfk">${X('هدف السعرات اليومي (سعرة)','Daily calorie goal (kcal)')}</label><input id="pfk" type="number" inputmode="numeric" value="${S.goal||''}" placeholder="${X('مثال: ١٨٠٠','e.g. 1800')}">
  <button class="btn" id="pfsv" style="margin-top:12px">${X('احفظ','Save')}</button><div id="pfr" aria-live="polite"></div></div>
- <div class="card" id="acct"></div>
  <div class="card"><button class="btn ghost" id="pfst">⚙️ ${X('الإعدادات','Settings')}</button></div>`;
  if(window.ACCT_DRAW)window.ACCT_DRAW();
  $('#pfst').onclick=()=>{state.tab='set';render()};
