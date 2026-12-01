@@ -10,13 +10,13 @@ function ctx(){const d=today(),tt=totals(d),goal=S.goal||0,mn={b:'b',l:'l',d:'d'
  const week=[...Array(7)].map((_,i)=>{const k=addDays(d,i-6);const t=totals(k);return{date:k,kcal:Math.round(t.k),items:(S.log[k]||[]).length}});
  const o={now:new Date().toLocaleString('en-GB'),calorie_goal:Math.round(goal),goal_type:(S.profile&&S.profile.goal)||null,diet_mode:(S.diet&&S.diet.mode)||'std',today:{eaten_kcal:Math.round(tt.k),protein_g:Math.round(tt.p),carbs_g:Math.round(tt.cb),fat_g:Math.round(tt.f),remaining_kcal:Math.round(goal-tt.k),water_cups:(S.water&&S.water[d])||0,items},last_7_days:week};
  if(window.stepsTest&&stepsTest.get(d))o.today.steps=stepsTest.get(d);return o}
-async function model(key){let m=localStorage.getItem(GM);if(m)return m;const r=await fetch(B+'models',{headers:{'x-goog-api-key':key}});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);
+async function model(key){let m=localStorage.getItem(GM);if(m)return m;const r=await fetch(B+'models',{headers:{'x-goog-api-key':key}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);
  const ms=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash$/.test(x.name)).map(x=>x.name).sort().reverse();m=ms[0];if(!m)throw new Error('no model');localStorage.setItem(GM,m);return m}
 async function ask(q){const key=localStorage.getItem(GK);if(!key)throw new Error('nokey');const m=await model(key);
  const sys='You are Saraty, a friendly nutrition-tracking assistant inside a calorie app used mostly by Egyptians and Arabs. Answer in the same language and dialect as the question (Egyptian Arabic or English), briefly (under 120 words). Use ONLY the JSON data about the user that is provided for facts about what they ate; if something is not in it, say you do not see it. For suggestions, prefer common Egyptian/Arab dishes and respect their remaining calories and diet mode. Give general nutrition information only, never medical advice. User data: '+JSON.stringify(ctx());
  const hist=msgs.slice(-7,-1).map(x=>({role:x.r==='u'?'user':'model',parts:[{text:x.t}]}));
  const r=await fetch(B+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.concat([{role:'user',parts:[{text:q}]}]),generationConfig:{temperature:.5,maxOutputTokens:500}})});
- const j=await r.json();if(!r.ok){if(r.status===404)localStorage.removeItem(GM);throw new Error((j.error&&j.error.message)||'HTTP '+r.status)}
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===404)localStorage.removeItem(GM);throw new Error((j.error&&j.error.message)||'HTTP '+r.status)}
  const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');if(!t)throw new Error('empty');return t}
 const SUG=()=>[X('أكلت إيه النهارده؟','What did I eat today?'),X('أنهي عشا مناسب دلوقتي؟','What\'s a good dinner now?'),X('أنا ماشي إزاي الأسبوع ده؟','How am I doing this week?')];
 function view(){const host=$('#sub')||$('#app'),a=AS(),key=!!localStorage.getItem(GK);
@@ -38,7 +38,7 @@ function view(){const host=$('#sub')||$('#app'),a=AS(),key=!!localStorage.getIte
  const off=$('#aoff');if(off)off.onclick=()=>{a.on=false;a.ok=false;msgs=[];re()};
  const cl=$('#aclr');if(cl)cl.onclick=()=>{msgs=[];view()};
  const send=async q=>{q=(q||'').trim();if(!q||busy)return;msgs.push({r:'u',t:q});busy=true;view();
-  try{const t=await ask(q);msgs.push({r:'m',t})}catch(e){msgs.push({r:'m',t:X('معرفتش أجاوب: ','Could not answer: ')+(e.message==='nokey'?X('مفيش مفتاح','no key'):e.message)})}busy=false;view();const c=$('#ach');if(c)c.lastElementChild&&c.lastElementChild.scrollIntoView({block:'nearest'})};
+  try{const t=await ask(q);msgs.push({r:'m',t})}catch(e){msgs.push({r:'m',t:X('معرفتش أجاوب: ','Could not answer: ')+(e.message==='nokey'?X('مفيش مفتاح','no key'):gerr(e))})}busy=false;view();const c=$('#ach');if(c)c.lastElementChild&&c.lastElementChild.scrollIntoView({block:'nearest'})};
  const sd=$('#asd');if(sd){sd.onclick=()=>send($('#aq').value);$('#aq').onkeydown=e=>{if(e.key==='Enter')send(e.target.value)}}
  document.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>send(SUG()[+b.dataset.as]));
  const mic=$('#amic');if(mic)mic.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();r.lang=AR?'ar-EG':'en-US';r.interimResults=false;r.onresult=e=>{const t=e.results[0][0].transcript;$('#aq').value=t;send(t)};r.onerror=()=>toast(X('الميكروفون مش شغّال','Voice input did not work'));try{r.start();toast(X('اتكلم…','Listening…'))}catch(e){}}}
