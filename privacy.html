@@ -8,7 +8,8 @@
 <p><b>Three optional features send limited data to other services, only when you use them:</b></p>
 <ul><li><b>Voice logging:</b> the speech recognition is provided by your browser or device, which may send the audio to its speech service (for example Google). Saraty does not receive or store the audio.</li>
 <li><b>Barcode lookup:</b> the barcode number is sent to Open Food Facts.</li>
-<li><b>AI photo estimate (off by default):</b> a meal photo is sent to Google's Gemini API, using your own API key.</li></ul>
+<li><b>AI photo estimate (off by default):</b> a meal photo is sent to Google's Gemini API, using your own API key.</li>
+<li><b>Ask Saraty assistant (off by default):</b> your typed or spoken question, plus a short summary of your calorie goal and recent food log (today and the last 7 days), is sent to Google's Gemini API, using your own API key.</li></ul>
 <p>Like any internet request, these also expose your IP address to the service that receives them. Details are in the sections below.</p>
 <h2>What stays on your device</h2>
 <p>Your daily food log, weekly meal plan, shopping list ticks, favorite dishes, calorie goal, language choice, profile details (sex, age, height, weight and activity level, if you enter them), weight entries and any custom foods you add are saved only in your device's local storage so the app remembers them. We cannot see this data. Clearing the app's data or uninstalling the app removes it. The "Erase everything" button in Settings also removes it.</p>
@@ -17,11 +18,12 @@
 <h2>Permissions</h2>
 <p>The app uses internet access to load and update the app files. It never uses your location or contacts. These permissions are optional and only used when you tap the matching feature:</p>
 <ul><li><b>Camera:</b> to take a photo of a meal (kept on your device, as a small thumbnail with the log entry, unless you use the optional AI photo estimate described below) or to scan a product barcode. Camera video for barcode scanning is processed on your device and is not recorded or uploaded.</li>
-<li><b>Microphone / speech recognition:</b> for voice logging. The speech recognition is provided by your browser or device, which may send the audio to its speech service (for example Google in Chrome). Saraty does not receive or store the audio.</li>
+<li><b>Microphone / speech recognition:</b> for voice logging and for asking questions by voice in Ask Saraty. The speech recognition is provided by your browser or device, which may send the audio to its speech service (for example Google in Chrome). Saraty does not receive or store the audio.</li>
 <li><b>Notifications:</b> for meal, water and weigh-in reminders you turn on.</li></ul>
 <h2>Optional online features</h2>
 <p><b>Barcode lookup:</b> when you look up a barcode, the barcode number is sent to Open Food Facts (openfoodfacts.org), an open food database, to get the product's nutrition. No other data is sent.</p>
 <p><b>AI photo estimate (off by default):</b> only if you paste your own free Gemini API key and tap "Estimate from photo", that photo is sent to Google's Gemini API to estimate the food. Your key stays on your device and is not part of backups. Google's terms apply to that request.</p>
+<p><b>Ask Saraty assistant (off by default):</b> only if you paste your own free Gemini API key, tick the consent box and turn the feature on, then when you tap send, your question and a short summary of your calorie goal and recent food log (foods eaten today with calories and macros, daily calorie totals for the last 7 days, water and steps counts, and your diet mode) are sent to Google's Gemini API so it can answer. The summary does not include your name, contacts, location or weight, and you can see exactly what is sent in the app. The developer never receives this data. Your key stays on your device and is not part of backups. Google's terms apply to that request.</p>
 <h2>Health information</h2>
 <p>Saraty gives general nutrition estimates for awareness only. It is not medical advice and does not replace a doctor or dietitian.</p>
 <h2>Children</h2>
