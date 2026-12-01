@@ -5,8 +5,8 @@ function bindTools(){const a=$('#t-ph');if(!a)return;a.onclick=photoSheet;$('#t-
 /* ---- shared matcher ---- */
 function nums(){const m={};[['واحد',1],['واحده',1],['اتنين',2],['اثنين',2],['تنين',2],['تلاته',3],['تلات',3],['ثلاثه',3],['ثلاث',3],['سبعه',7],['سبع',7],['تمانيه',8],['تسعه',9],['عشره',10],['اربعه',4],['اربع',4],['خمسه',5],['خمس',5],['سته',6],['ست',6],['نص',.5],['نصف',.5],['ربع',.5],['one',1],['two',2],['three',3],['four',4],['five',5],['six',6],['seven',7],['eight',8],['nine',9],['ten',10],['half',.5]].forEach(([k,v])=>m[normAr(k)]=v);return m}
 let _NW=null;const NUMWf=()=>_NW||(_NW=nums());
-let _UN=null;const UNITSf=()=>_UN||(_UN=new Set(['كوبايه','كوب','كاسه','طبق','رغيف','ساندوتش','سندوتش','قطعه','حته','معلقه','علبه','حبه','وجبه','شويه','من','cup','cups','glass','glasses','plate','plates','slice','slices','piece','pieces','bowl','bowls','sandwich','sandwiches','of','some','a','an','the','serving','servings','فطرت','فطرنا','اتغديت','تغديت','اتعشيت','تعشيت','اكلت','كلت','شربت','اكلنا','وجبه','ate','had','drank','i','just','for','my','spoon','spoons','can','bottle','loaf','loaves'].map(normAr)));
-const DUAL={'كوبايتين':'','رغيفين':'','بيضتين':'بيض','طبقين':'','ساندوتشين':'','قطعتين':'','حبتين':'','كوبين':'','حتتين':'','كاستين':''};
+let _UN=null;const UNITSf=()=>_UN||(_UN=new Set(['كوبايه','كوب','كاسه','طبق','رغيف','ساندوتش','سندوتش','قطعه','حته','معلقه','علبه','حبه','وجبه','شويه','من','cup','cups','glass','glasses','plate','plates','slice','slices','piece','pieces','bowl','bowls','sandwich','sandwiches','of','some','a','an','the','serving','servings','فطرت','فطرنا','اتغديت','تغديت','اتعشيت','تعشيت','اكلت','كلت','شربت','اكلنا','وجبه','حبات','قطع','ارغفه','اكواب','اطباق','ملاعق','ملعقه','معلقه','ate','had','drank','i','just','for','my','spoon','spoons','can','bottle','loaf','loaves'].map(normAr)));
+const DUAL={'كوبايتين':'','رغيفين':'','بيضتين':'بيض','طبقين':'','ساندوتشين':'','قطعتين':'','حبتين':'','كوبين':'','حتتين':'','كاستين':'','ملعقتين':'','معلقتين':'','ملعقتان':''};const PLUR={'بيضات':'بيض','بيضتان':'بيض'};
 const SYN={'fish':82,'koftah':69,'kofta':69,'kofte':69,'fried fish':83,'سمك مقلي':83,'لبن':25,'عيش':15,'رز':51,'بيض':6,'بيضه':6,'شاي':130,'قهوه':134,'فول':1,'طعميه':4,'فراخ':73,'فرخه':73,'لحمه':72,'سمك':82,'عصير':136,'زبادي':23,'جبنه':11,'مكرونه':53,'شوربه':56,'سلطه':89,'بطاطس':98,'موز':147,'عدس':56,
  milk:25,bread:15,rice:51,egg:6,eggs:6,tea:130,coffee:134,ful:1,chicken:73,fish:82,juice:136,yogurt:23,cheese:11,pasta:53,soup:56,salad:89,potatoes:98,fries:98,banana:147,lentils:56,lentil:56,potatoe:98,frie:98,water:132};
 function wordsOf(s){return normAr(s).split(/[\s\-\/()،,]+/).filter(Boolean)}
@@ -22,6 +22,8 @@ function matchFoods(q,n){const qw=wordsOf(q).map(stripAl).filter(Boolean);if(!qw
 const WSTART=()=>{const all=new Set();foodIndex().forEach(e=>e.nw.concat(e.aw).forEach(w=>all.add(w)));const s=new Set();all.forEach(w=>{if(w.startsWith('و')&&!all.has(w.slice(1)))s.add(w)});return s};
 function parseSpeech(text){const ws=WSTART();let t=normAr(text).replace(/[،,؛;+\n]/g,' | ').replace(/\s+/g,' ');const toks=[];
  t.split(' ').forEach(w=>{if(!w)return;if(w==='|'||w==='و'||w==='and'||w==='plus'||w==='with'||w==='then'||w==='مع'||w==='وبعدين'||w==='بعد'){toks.push('|');return}
+  if(AR&&/^و\d/.test(w)){toks.push('|');toks.push(w.slice(1));return}
+  if(PLUR[w]){toks.push(PLUR[w]);return}
   if(AR&&w.length>=3&&w[0]==='و'&&!ws.has(w)&&!NUMWf()[w]&&!DUAL[w]){toks.push('|');toks.push(w.slice(1));return}toks.push(w)});
  const chunks=[[]];toks.forEach(w=>{if(w==='|')chunks.push([]);else chunks[chunks.length-1].push(w)});const res=[];
  chunks.forEach(c=>{if(!c.length)return;let q=1,got=false;const rest=[];c.forEach(w=>{if(/^\d+(\.\d+)?$/.test(w)&&!got){q=parseFloat(w);got=true}else if(w in DUAL){q=2;got=true;if(DUAL[w])rest.push(DUAL[w])}else if(NUMWf()[w]!==undefined&&!got&&c.length>1){q=NUMWf()[w];got=true}else if(UNITSf().has(w)){}else rest.push(w)});
@@ -53,7 +55,7 @@ async function offLookup(code){const c=bcCache();if(c[code])return{p:c[code],cac
  const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_ar,brands,nutriments,serving_size,serving_quantity,quantity',{headers:{Accept:'application/json'}});
  if(!r.ok&&r.status!==404)throw new Error('HTTP '+r.status);const j=await r.json();if(!j||j.status===0||!j.product)return{p:null};const n=j.product.nutriments||{};
  let k=n['energy-kcal_100g'];if(k==null&&n['energy_100g']!=null)k=n['energy_100g']/4.184;
- const p={code,name:(AR&&j.product.product_name_ar)||j.product.product_name||'',brand:(j.product.brands||'').split(',')[0],k:k==null?null:+k,p:+n.proteins_100g||0,cb:+n.carbohydrates_100g||0,f:+n.fat_100g||0,sv:+j.product.serving_quantity||0,svt:j.product.serving_size||''};
+ const p={code,name:(AR&&j.product.product_name_ar)||j.product.product_name||'',brand:(j.product.brands||'').split(',')[0],k:(k==null||!isFinite(+k)||+k<0||+k>1000)?null:+k,p:+n.proteins_100g||0,cb:+n.carbohydrates_100g||0,f:+n.fat_100g||0,sv:+j.product.serving_quantity||0,svt:j.product.serving_size||''};
  const cc=bcCache();cc[code]=p;const ks=Object.keys(cc);if(ks.length>60)delete cc[ks[0]];try{localStorage.setItem(BCK,JSON.stringify(cc))}catch(e){}return{p}}
 function barcodeSheet(){let stream=null,stop=false,timer=null,stopEan=null;const hasBD='BarcodeDetector'in window;
  const cleanup=()=>{stop=true;clearTimeout(timer);if(stopEan){stopEan();stopEan=null}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
