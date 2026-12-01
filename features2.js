@@ -79,12 +79,19 @@ function barcodeSheet(){let stream=null,stop=false,timer=null,stopEan=null;const
 /* ---- 1. photo ---- */
 const GK='saraty.gk',GM='saraty.gm';
 function shrink(file,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=no;im.src=u})}
+function gerr(e){const m=String((e&&e.message)||e||'');
+ if(navigator.onLine===false||/failed to fetch|networkerror|load failed|network request/i.test(m))return X('مفيش اتصال بالإنترنت أو جوجل مش متاح دلوقتي.','No connection, or Google is not reachable right now.');
+ if(/api key|api_key|permission|unauthor|forbidden|invalid/i.test(m))return X('مفتاح Gemini مش مقبول. اتأكد إنك لصقته صح.','Gemini did not accept the key. Check that you pasted it correctly.');
+ if(/quota|exhaust|rate|limit|429/i.test(m))return X('وصلت للحد المجاني لمفتاحك. جرّب بعد شوية.','Your free key limit was reached. Try again in a while.');
+ if(/overload|unavailable|high demand|try again|50\d|internal|bad gateway|timeout/i.test(m))return X('خدمة Gemini مشغولة دلوقتي. جرّب تاني بعد شوية.','Gemini is busy right now. Try again shortly.');
+ if(/json|unexpected|syntax|empty|no model/i.test(m))return X('جاوبت بحاجة مش مفهومة. جرّب تاني.','Gemini sent an answer the app could not read. Try again.');
+ return X('حصلت مشكلة. جرّب تاني.','Something went wrong. Try again.')}
 async function geminiEstimate(dataUrl){const key=localStorage.getItem(GK);if(!key)throw new Error('nokey');const B='https://generativelanguage.googleapis.com/v1beta/';let model=localStorage.getItem(GM);
- if(!model){const r=await fetch(B+'models',{headers:{'x-goog-api-key':key}});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);
+ if(!model){const r=await fetch(B+'models',{headers:{'x-goog-api-key':key}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);
   const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash$/.test(m.name)).map(m=>m.name).sort().reverse();model=ms[0];if(!model)throw new Error('no model');localStorage.setItem(GM,model)}
  const prompt='You are a nutritionist for Egyptian and Arab food. Look at the photo and list each distinct food or dish visible with a realistic estimate for the portion shown. Reply with JSON only: {"items":[{"name_ar":"Egyptian Arabic name","name_en":"English name","grams":number,"kcal":number,"protein":number,"carbs":number,"fat":number}]}. If there is no food, return {"items":[]}.';
  const r=await fetch(B+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:dataUrl.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
- const j=await r.json();if(!r.ok){if(r.status===404)localStorage.removeItem(GM);throw new Error((j.error&&j.error.message)||'HTTP '+r.status)}
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===404)localStorage.removeItem(GM);throw new Error((j.error&&j.error.message)||'HTTP '+r.status)}
  const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');const o=JSON.parse(String(t).replace(/^```json|```$/g,'').trim());
  return(o.items||[]).filter(i=>i&&isFinite(i.kcal)).slice(0,8)}
 function photoSheet(){let big=null,thumb=null,q=1,pick=null;
@@ -105,5 +112,5 @@ function photoSheet(){let big=null,thumb=null,q=1,pick=null;
     try{const it=await geminiEstimate(big);if(!it.length){box.innerHTML=`<div class="msg warn">${X('ما لقيتش أكل في الصورة.','No food found in the photo.')}</div>`;return}
      box.innerHTML=it.map((i,n)=>`<div class="vrow"><input type="checkbox" data-ac="${n}" checked><div class="n">${esc(X(i.name_ar||i.name_en,i.name_en||i.name_ar))}<small>~${nu(Math.round(i.grams||0))} ${X('جم','g')} · ${nu(Math.round(i.kcal))} ${X('سعرة','kcal')} · ${fmt(+i.protein||0)}P ${fmt(+i.carbs||0)}C ${fmt(+i.fat||0)}F</small></div></div>`).join('')+`<div class="small">${X('تقدير الذكاء الاصطناعي، ممكن يغلط. عدّل بعد الإضافة لو عارف.','AI estimate, may be wrong.')}</div><button class="btn" id="aok" style="margin-top:8px">${X('أضف المحدد','Add selected')}</button>`;
      $('#aok').onclick=()=>{box.querySelectorAll('[data-ac]').forEach(c=>{if(!c.checked)return;const i=it[+c.dataset.ac];logFood({n:(i.name_ar||i.name_en)+(AR?' (تقدير ذكاء اصطناعي)':''),na:i.name_ar,s:Math.round(i.grams||0)+' g',k:Math.round(i.kcal),p:Math.round((+i.protein||0)*10)/10,cb:Math.round((+i.carbs||0)*10)/10,f:Math.round((+i.fat||0)*10)/10,q:1,ph:thumb},state.meal)});closeSheet();toast(X('اتضاف','Added'));state.tab='day';render()}}
-    catch(e){box.innerHTML=`<div class="msg bad">${navigator.onLine===false?X('محتاج إنترنت.','Needs internet.'):X('فشل التقدير: ','Estimate failed: ')+esc(e.message)}</div>`}}};
+    catch(e){box.innerHTML=`<div class="msg bad">${navigator.onLine===false?X('محتاج إنترنت.','Needs internet.'):X('فشل التقدير: ','Estimate failed: ')+esc(gerr(e))}</div>`}}};
   $('#pb').onclick=()=>$('#pf').click();$('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{big=await shrink(f,768,.75);thumb=await shrink(f,96,.55);$('#pb').textContent=X('صورة تانية','Another photo');draw()}catch(er){alert(X('الصورة دي مش شغّالة','Could not read that image'))}}})}
