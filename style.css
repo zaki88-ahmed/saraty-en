@@ -174,3 +174,4 @@ nav button.on::before{height:4px;width:32px;background:#0f766e}
 #welcome .wl-e{min-height:20px;margin:0;font-size:14px;color:var(--bdt)}
 #welcome .wl-p{margin:8px 0 0;font-size:12.5px;color:var(--m);line-height:1.6}
 #welcome .wl-p a{color:var(--gt)}
+.chrows{grid-template-columns:repeat(7,minmax(0,1fr))}.chrows .chrow{padding:4px 0;min-width:0}.chrows .chd{font-size:10px;white-space:nowrap}
