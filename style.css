@@ -163,3 +163,5 @@ nav button.on::before{height:4px;width:32px;background:#0f766e}
 :root[data-theme=dark] .btn.gbtn{background:#f8fafc;color:#111}
 .acct2 .msg{border-radius:10px;padding:10px 12px;border:1px solid rgba(15,118,110,.35);background:rgba(15,118,110,.10);margin-top:8px}
 .acct2 .msg.bad{border-color:rgba(205,80,95,.5);background:rgba(205,80,95,.12);color:var(--bdt,#991b1b)}
+
+.ac-img{object-fit:cover;background:#e2e8f0;border-radius:50%;box-shadow:0 4px 12px rgba(15,118,110,.3)}.ac-gen{background:linear-gradient(135deg,#64748b,#94a3b8)}.ac-name{font-size:15px}
