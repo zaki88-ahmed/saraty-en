@@ -141,3 +141,13 @@ main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08
 #rstbar button{background:none;border:0;color:#7fe0b4;font-weight:700;font-size:14px;padding:4px 6px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#rstbar{transition:none}}
 .bci{display:inline-block;vertical-align:middle;margin-inline-end:4px}.tool span .bci{width:26px;height:26px}h2 .bci{width:22px;height:22px}
+/* v37 tab bar contrast (WCAG AA) */
+nav{background:rgba(255,255,255,.97);border-top:1px solid #cfdad6}
+nav button{color:#3d4f49;font-weight:600}
+nav button svg{stroke-width:2}
+nav button.on{color:#0b5e57;font-weight:800}
+nav button.on::before{height:4px;width:32px;background:#0f766e}
+:root[data-theme=dark] nav{background:rgba(23,35,31,.98);border-top:1px solid #3a4f48;box-shadow:0 -6px 24px -12px #000}
+:root[data-theme=dark] nav button{color:#c9d8d3}
+:root[data-theme=dark] nav button.on{color:#5eead4;font-weight:800}
+:root[data-theme=dark] nav button.on::before{background:#5eead4}
