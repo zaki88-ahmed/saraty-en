@@ -90,7 +90,7 @@ function vWeight(){const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);const cur=w.
  if(w.length){const ch=cur-st;h+=`<div class="card"><div class="stats" style="margin:0"><div><b>${fmt(st)}</b><span class="small">${t("Start")}</span></div><div><b>${fmt(cur)}</b><span class="small">${t("Now")}</span></div><div><b dir="ltr" style="color:${ch<0?'#14b8a6':ch>0?'#dc2626':'inherit'}">${ch>0?'+':ch<0?'−':''}${fmt(Math.abs(ch))}</b><span class="small">${t("Change (kg)")}</span></div></div></div>`;
   h+=`<div class="card">${chart(w)}</div><h2>${t("History")}</h2><div class="card">`+[...w].reverse().map(e=>`<div class="it"><div class="n">${dateLabel(e.d)}</div><div class="k">${fmt(e.v)} ${t("kg")}</div><button class="x" data-wd="${e.d}">✕</button></div>`).join('')+`</div>`}
  else h+=`<div class="empty">${t("Log your first weight to start the chart.")}</div>`;
- $('#app').innerHTML=h;bindW();$('#wa').onclick=()=>{const v=parseFloat($('#wv').value);if(!(v>20&&v<400)){alert(t('Enter a valid weight in kg','اكتب وزن صحيح بالكيلو (من ٢٠ لـ ٤٠٠)'));return}
+ $('#app').innerHTML=h;bindW();$('#wa').onclick=()=>{const v=parseFloat($('#wv').value);if(!(v>=10&&v<=400)){alert(t('Enter a valid weight in kg','اكتب وزن صحيح بالكيلو (من ١٠ لـ ٤٠٠)'));return}
   S.weights=S.weights.filter(e=>e.d!==today());S.weights.push({d:today(),v:Math.round(v*10)/10});save();vWeight()};
  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{S.weights=S.weights.filter(e=>e.d!==b.dataset.wd);save();vWeight()})}
 function suggest(p){if(!p||!p.w||!p.h||!p.a)return null;const bmr=10*p.w+6.25*p.h-5*p.a+(p.sex==='m'?5:-161);const tdee=bmr*p.act;
@@ -108,8 +108,8 @@ function vSet(){const p=S.profile||{sex:'m',a:'',h:'',w:'',act:1.375,goal:'lose'
  <div class="msg warn">${t("This app is for awareness only and is not a substitute for a doctor or dietitian. If you have diabetes, high blood pressure, are pregnant or under treatment, talk to a doctor before any diet.")}</div><p class="small" style="text-align:center">${t('Saraty 1.3.0','سعراتي ١٫٣٫٠')}</p>`;
  $('#bkp').onclick=()=>{state.tab='more';state.sub='backup';render()};
  $('#gsv').onclick=()=>{S.goal=Math.max(0,Math.round(+$('#g').value||0));save();state.tab='day';render()};
- $('#pcb').onclick=()=>{const q={sex:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pc').value,goal:$('#pg').value};const okp=q.a>=10&&q.a<=120&&q.h>=100&&q.h<=250&&q.w>=20&&q.w<=400;if(okp){S.profile=q;save()}const s=okp?suggest(q):null;
-  $('#pr').innerHTML=s?`<div class="msg">${t("You burn about")} <b>${nu(s.tdee)}</b> ${t("kcal a day. Suggested goal:")} <b>${nu(s.goal)}</b> ${t("kcal a day.")}</div><button class="btn sm" id="us">${t("Use this goal")}</button>`:`<div class="msg bad">${t("Fill in age, height and weight.")+' '+t('Age 10 to 120, height 100 to 250 cm, weight 20 to 400 kg.','العمر من ١٠ لـ ١٢٠، الطول من ١٠٠ لـ ٢٥٠ سم، الوزن من ٢٠ لـ ٤٠٠ كجم.')}</div>`;
+ $('#pcb').onclick=()=>{const q={sex:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pc').value,goal:$('#pg').value};const okp=q.a>=5&&q.a<=120&&q.h>=50&&q.h<=280&&q.w>=10&&q.w<=400;if(okp){S.profile=q;save()}const s=okp?suggest(q):null;
+  $('#pr').innerHTML=s?`<div class="msg">${t("You burn about")} <b>${nu(s.tdee)}</b> ${t("kcal a day. Suggested goal:")} <b>${nu(s.goal)}</b> ${t("kcal a day.")}</div><button class="btn sm" id="us">${t("Use this goal")}</button>`:`<div class="msg bad">${t("Fill in age, height and weight.")+' '+t('Age 5 to 120, height 50 to 280 cm, weight 10 to 400 kg.','العمر من ٥ لـ ١٢٠، الطول من ٥٠ لـ ٢٨٠ سم، الوزن من ١٠ لـ ٤٠٠ كجم.')}</div>`;
   const u=$('#us');if(u)u.onclick=()=>{S.goal=s.goal;save();state.tab='day';render()}};
  $('#ex').onclick=exportFile;
  $('#rs').onclick=()=>{if(confirm(t("This erases all your data. Sure?"))){localStorage.removeItem(KEY);S=load();state.tab='day';render()}}}
