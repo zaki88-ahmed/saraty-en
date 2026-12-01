@@ -1,5 +1,5 @@
 (function(){
-const ADMIN='zaki.ahmed88@gmail.com';
+const ADMIN='eng.zaky.ahmad.developer@gmail.com';
 const FB={apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39a17.firebaseapp.com',projectId:'saraty-39a17',appId:'1:175322509775:web:f38c2e4479747e9e7da2ba',messagingSenderId:'175322509775'};
 const BASE='https://www.gstatic.com/firebasejs/10.12.5/';
 const AR=/^ar/i.test((localStorage.getItem('saraty.lang')||navigator.language||''));
@@ -8,13 +8,20 @@ document.documentElement.lang=AR?'ar':'en';document.documentElement.dir=AR?'rtl'
 const root=document.getElementById('root');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>new Intl.NumberFormat(AR?'ar-EG':'en-GB').format(n);
-let sdk=null,msg='';
+let sdk=null,msg='',lp=null,busy=false,pend=false;
 const G='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.7-2.1 15.6-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-8 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function login(){root.innerHTML=`<div class="box"><div class="brand"><span class="mark">S</span><h1>Saraty</h1><div>${T('لوحة الإدارة','Admin')}</div></div><div class="card"><p style="text-align:center;margin-top:0">${T('سجّل دخول بحساب المدير','Sign in with the admin Google account')}</p><button class="btn" id="g">${G}<span>${T('سجّل بجوجل','Sign in with Google')}</span></button>${msg?`<div class="alert" role="alert">${esc(msg)}</div>`:''}</div></div>`;
- document.getElementById('g').onclick=async()=>{msg='';try{await load();await sdk.au.signInWithPopup(sdk.auth,new sdk.au.GoogleAuthProvider())}catch(e){msg=T('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String((e&&e.code)||e).slice(0,60);login()}}}
-async function load(){if(sdk)return sdk;const [a,au,fs]=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]);
+ document.getElementById('g').onclick=()=>{if(busy)return;msg='';const ready=!!sdk;busy=true;const b=document.getElementById('g');b.disabled=true;
+  const fail=e=>{busy=false;const c=e&&e.code;if(c==='auth/cancelled-popup-request'&&pend){return}
+   msg=(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')?T('اتقفل نافذة جوجل. دوس تاني.','The Google window was closed. Tap Sign in again.'):T('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String(c||e).slice(0,60);login()};
+  const go=()=>{pend=true;sdk.au.signInWithPopup(sdk.auth,new sdk.au.GoogleAuthProvider()).then(()=>{pend=false;busy=false},async e=>{pend=false;const c=e&&e.code;
+    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){if(!ready){busy=false;msg=T('المتصفح منع النافذة. دوس "سجّل بجوجل" تاني.','The browser blocked the window. Tap Sign in with Google once more.');login();return}
+      try{await sdk.au.signInWithRedirect(sdk.auth,new sdk.au.GoogleAuthProvider())}catch(e2){fail(e2)}}else fail(e)})};
+  if(sdk)go();else load().then(go,e=>{busy=false;msg=T('مقدرتش أحمّل خدمة جوجل.','Could not load the Google service.');login()})}}
+function load(){return lp||(lp=load0().catch(e=>{lp=null;throw e}))}
+async function load0(){if(sdk)return sdk;const [a,au,fs]=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]);
  const app=a.initializeApp(FB,'admin');const auth=au.getAuth(app);let db;try{db=fs.initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}catch(e){db=fs.getFirestore(app)}
- sdk={a,au,fs,app,auth,db};au.onAuthStateChanged(auth,u=>{if(!u)login();else if((u.email||'').toLowerCase()!==ADMIN||!u.emailVerified){msg=T('الحساب ده مش مصرح له.','This account is not allowed.');au.signOut(auth)}else dash(u)});return sdk}
+ sdk={a,au,fs,app,auth,db};au.onAuthStateChanged(auth,u=>{if(!u){if(!busy)login()}else if((u.email||'').toLowerCase()!==ADMIN||!u.emailVerified){msg=T('الحساب ده مش مصرح له.','This account is not allowed.');au.signOut(auth)}else dash(u)});try{au.getRedirectResult(auth).catch(e=>{msg=T('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String((e&&e.code)||e).slice(0,60);login()})}catch(e){}return sdk}
 function stats(d){let days=0,items=0;const o={days:0,items:0,w:0,cf:0,prof:0,last:''};try{const S=JSON.parse(d);const lg=S.log||{};for(const k in lg){const n=(lg[k]||[]).length;if(n){days++;items+=n;if(k>o.last)o.last=k}}o.days=days;o.items=items;o.w=(S.weights||[]).length;o.cf=(S.custom||[]).length;o.prof=S.profile?1:0}catch(e){}return o}
 async function dash(u){root.innerHTML=`<div class="top"><b><span class="mark">S</span>Saraty ${T('الإدارة','admin')}</b><span><span class="muted" dir="ltr">${esc(u.email)}</span> <button class="btn sm" id="so">${T('خروج','Sign out')}</button></span></div><main><div id="c" class="muted">${T('بحمّل...','Loading...')}</div></main>`;
  document.getElementById('so').onclick=()=>sdk.au.signOut(sdk.auth);
