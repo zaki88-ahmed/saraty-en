@@ -12,7 +12,7 @@ const ds=x=>{const f=byId(x.id);return f&&f.sa?(AR?f.sa:f.s):(AR&&x.sa?x.sa:x.s)
 const MEALS=[['b',t("Breakfast"),'🌅'],['l',t("Lunch"),'☀️'],['d',t("Dinner"),'🌙'],['s',t("Snacks"),'🍎']];
 const CATMAP={};
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>nu(Math.round(n*10)/10);
 function load(){try{return Object.assign({goal:0,profile:null,log:{},weights:[],recent:[],custom:[],fav:[],plan:{},checked:{}},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{goal:0,profile:null,log:{},weights:[],recent:[],custom:[],fav:[],plan:{},checked:{}}}}
 let S=load();const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
@@ -74,23 +74,23 @@ function pick(id){const f=byId(id);let q=1;const sh=$('#sheet');sh.hidden=false;
  <div class="mm"><div><b>${nu(Math.round(f.k*q))}</b><span class="small">${t("kcal")}</span></div><div><b>${fmt(f.p*q)}</b><span class="small">${t("Protein")}</span></div><div><b>${fmt(f.cb*q)}</b><span class="small">${t("Carbs")}</span></div><div><b>${fmt(f.f*q)}</b><span class="small">${t("Fat")}</span></div></div>
  ${f.i?`<div class="rec"><b>${t('Ingredients (approx. per serving)','المكوّنات (تقريبًا للحصة)')}</b><br>${f.i.map(x=>ingName(x[0])+' '+amt(x[0],x[1]*q)).join(' · ')}</div>`:''}
  <button class="btn" id="ok">${state.target?t('Add to plan','أضف للخطة')+' ('+dayLbl(state.target.date)+', '+MEALS.find(m=>m[0]===state.target.meal)[1]+')':t("Add to")+' '+MEALS.find(m=>m[0]===state.meal)[1]}</button>
- ${state.target?'':`<div class="row" style="margin-top:10px;gap:8px"><select id="pd">${weekDays().map(d=>`<option value="${d}">${dayLbl(d)}</option>`).join('')}</select><button class="btn ghost sm" id="pa" style="white-space:nowrap">${t('Add to plan','أضف للخطة')}</button></div>`}</div>`;
- $('#cl').onclick=()=>sh.hidden=true;$('#fv').onclick=()=>{S.fav=S.fav.includes(f.id)?S.fav.filter(x=>x!==f.id):[...S.fav,f.id];save();draw()};const pa=$('#pa');if(pa)pa.onclick=()=>{planAdd($('#pd').value,state.meal,f.id,q);sh.hidden=true;state.pw=planStart($('#pd').value);state.tab='plan';state.pv='plan';render()};$('#mn').onclick=()=>{q=Math.max(.5,q-.5);draw()};$('#pl').onclick=()=>{q=Math.min(20,q+.5);draw()};
- $('#ok').onclick=()=>{if(state.target){planAdd(state.target.date,state.target.meal,f.id,q);state.pw=planStart(state.target.date);state.target=null;sh.hidden=true;state.tab='plan';state.pv='plan';render();return}(S.log[state.date]=S.log[state.date]||[]).push({id:f.id,n:f.n,s:f.s,k:f.k,p:f.p,cb:f.cb,f:f.f,q,m:state.meal,t:Date.now()});S.recent=[f.id,...S.recent.filter(x=>x!==f.id)].slice(0,12);save();sh.hidden=true;state.tab='day';state.q='';render()}};
+ ${state.target?'':`<div class="row" style="margin-top:10px;gap:8px"><select id="pd">${planDaysOk().map(d=>`<option value="${d}">${dayLbl(d)}</option>`).join('')}</select><button class="btn ghost sm" id="pa" style="white-space:nowrap">${t('Add to plan','أضف للخطة')}</button></div>`}</div>`;
+ $('#cl').onclick=()=>sh.hidden=true;$('#fv').onclick=()=>{S.fav=S.fav.includes(f.id)?S.fav.filter(x=>x!==f.id):[...S.fav,f.id];save();draw()};const pa=$('#pa');if(pa)pa.onclick=()=>{if(!planAdd($('#pd').value,state.meal,f.id,q))return;sh.hidden=true;state.pw=planStart($('#pd').value);state.tab='plan';state.pv='plan';render()};$('#mn').onclick=()=>{q=Math.max(.5,q-.5);draw()};$('#pl').onclick=()=>{q=Math.min(20,q+.5);draw()};
+ $('#ok').onclick=()=>{if(state.target){if(!planAdd(state.target.date,state.target.meal,f.id,q)){state.target=null;sh.hidden=true;render();return}state.pw=planStart(state.target.date);state.target=null;sh.hidden=true;state.tab='plan';state.pv='plan';render();return}(S.log[state.date]=S.log[state.date]||[]).push({id:f.id,n:f.n,s:f.s,k:f.k,p:f.p,cb:f.cb,f:f.f,q,m:state.meal,t:Date.now()});S.recent=[f.id,...S.recent.filter(x=>x!==f.id)].slice(0,12);save();sh.hidden=true;state.tab='day';state.q='';render()}};
  draw()}
 function customSheet(){const sh=$('#sheet');sh.hidden=false;sh.innerHTML=`<div class="in"><div class="row"><h2 style="margin:0;color:inherit;font-size:20px">${t("Your own food")}</h2><button class="x" id="cl">✕</button></div>
  <label class="f">${t("Name")}</label><input id="cn"><label class="f">${t("Serving (e.g. plate, piece)")}</label><input id="cs" value="${t("serving")}">
  <div class="two"><div><label class="f">${t("Calories")}</label><input id="ck" type="number" inputmode="decimal"></div><div><label class="f">${t("Protein (g)")}</label><input id="cp" type="number" inputmode="decimal"></div><div><label class="f">${t("Carbs (g)")}</label><input id="cb" type="number" inputmode="decimal"></div><div><label class="f">${t("Fat (g)")}</label><input id="cf" type="number" inputmode="decimal"></div></div>
  <button class="btn" id="sv" style="margin-top:14px">${t("Save")}</button></div>`;
- $('#cl').onclick=()=>sh.hidden=true;$('#sv').onclick=()=>{const n=$('#cn').value.trim(),k=+$('#ck').value;if(!n||!(k>=0)||$('#ck').value===''){alert('Enter a name and calories');return}
-  const id=1000+Date.now()%1e9;S.custom.push({id,n,a:'',c:'My foods',s:$('#cs').value||t("serving"),k:Math.round(k),p:+$('#cp').value||0,cb:+$('#cb').value||0,f:+$('#cf').value||0});save();sh.hidden=true;state.q=n;vAdd()}}
+ $('#cl').onclick=()=>sh.hidden=true;$('#sv').onclick=()=>{const n=$('#cn').value.trim(),k=+$('#ck').value;const mx=(id,hi)=>{const v=$(id).value;return v===''?0:(+v>=0&&+v<=hi?+v:NaN)};const pp=mx('#cp',500),cc=mx('#cb',500),ff=mx('#cf',500);if(!n||!(k>=0)||k>5000||$('#ck').value===''||isNaN(pp)||isNaN(cc)||isNaN(ff)){alert(t('Enter a name and calories (0 to 5000). Protein, carbs and fat must be 0 to 500 g.','اكتب الاسم والسعرات (من ٠ لـ ٥٠٠٠). البروتين والكارب والدهون من ٠ لـ ٥٠٠ جم.'));return}
+  const id=1000+Date.now()%1e9;S.custom.push({id,n:n.slice(0,60),a:'',c:'My foods',s:($('#cs').value||t("serving")).slice(0,40),k:Math.round(k),p:pp,cb:cc,f:ff});save();sh.hidden=true;state.q=n;vAdd()}}
 function vWeight(){const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);const cur=w.length?w[w.length-1].v:null,st=w.length?w[0].v:null;
  let h=`<h1>${t("Weight")}</h1><div class="card"><label class="f" style="margin-top:0">${t("Today's weight (kg)")}</label><div class="row"><input id="wv" type="number" step="0.1" inputmode="decimal" placeholder="${t("e.g. 84.5")}" value="${cur||''}"><button class="btn sm" id="wa">${t("Log")}</button></div></div>`;
  h+=wCard();
  if(w.length){const ch=cur-st;h+=`<div class="card"><div class="stats" style="margin:0"><div><b>${fmt(st)}</b><span class="small">${t("Start")}</span></div><div><b>${fmt(cur)}</b><span class="small">${t("Now")}</span></div><div><b dir="ltr" style="color:${ch<0?'#14b8a6':ch>0?'#dc2626':'inherit'}">${ch>0?'+':ch<0?'−':''}${fmt(Math.abs(ch))}</b><span class="small">${t("Change (kg)")}</span></div></div></div>`;
   h+=`<div class="card">${chart(w)}</div><h2>${t("History")}</h2><div class="card">`+[...w].reverse().map(e=>`<div class="it"><div class="n">${dateLabel(e.d)}</div><div class="k">${fmt(e.v)} ${t("kg")}</div><button class="x" data-wd="${e.d}">✕</button></div>`).join('')+`</div>`}
  else h+=`<div class="empty">${t("Log your first weight to start the chart.")}</div>`;
- $('#app').innerHTML=h;bindW();$('#wa').onclick=()=>{const v=parseFloat($('#wv').value);if(!(v>20&&v<400)){alert('Enter a valid weight in kg');return}
+ $('#app').innerHTML=h;bindW();$('#wa').onclick=()=>{const v=parseFloat($('#wv').value);if(!(v>20&&v<400)){alert(t('Enter a valid weight in kg','اكتب وزن صحيح بالكيلو (من ٢٠ لـ ٤٠٠)'));return}
   S.weights=S.weights.filter(e=>e.d!==today());S.weights.push({d:today(),v:Math.round(v*10)/10});save();vWeight()};
  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{S.weights=S.weights.filter(e=>e.d!==b.dataset.wd);save();vWeight()})}
 function suggest(p){if(!p||!p.w||!p.h||!p.a)return null;const bmr=10*p.w+6.25*p.h-5*p.a+(p.sex==='m'?5:-161);const tdee=bmr*p.act;
@@ -108,8 +108,8 @@ function vSet(){const p=S.profile||{sex:'m',a:'',h:'',w:'',act:1.375,goal:'lose'
  <div class="msg warn">${t("This app is for awareness only and is not a substitute for a doctor or dietitian. If you have diabetes, high blood pressure, are pregnant or under treatment, talk to a doctor before any diet.")}</div><p class="small" style="text-align:center">${t('Saraty 1.3.0','سعراتي ١٫٣٫٠')}</p>`;
  $('#bkp').onclick=()=>{state.tab='more';state.sub='backup';render()};
  $('#gsv').onclick=()=>{S.goal=Math.max(0,Math.round(+$('#g').value||0));save();state.tab='day';render()};
- $('#pcb').onclick=()=>{const q={sex:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pc').value,goal:$('#pg').value};S.profile=q;save();const s=suggest(q);
-  $('#pr').innerHTML=s?`<div class="msg">${t("You burn about")} <b>${nu(s.tdee)}</b> ${t("kcal a day. Suggested goal:")} <b>${nu(s.goal)}</b> ${t("kcal a day.")}</div><button class="btn sm" id="us">${t("Use this goal")}</button>`:`<div class="msg bad">${t("Fill in age, height and weight.")}</div>`;
+ $('#pcb').onclick=()=>{const q={sex:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pc').value,goal:$('#pg').value};const okp=q.a>=10&&q.a<=120&&q.h>=100&&q.h<=250&&q.w>=20&&q.w<=400;if(okp){S.profile=q;save()}const s=okp?suggest(q):null;
+  $('#pr').innerHTML=s?`<div class="msg">${t("You burn about")} <b>${nu(s.tdee)}</b> ${t("kcal a day. Suggested goal:")} <b>${nu(s.goal)}</b> ${t("kcal a day.")}</div><button class="btn sm" id="us">${t("Use this goal")}</button>`:`<div class="msg bad">${t("Fill in age, height and weight.")+' '+t('Age 10 to 120, height 100 to 250 cm, weight 20 to 400 kg.','العمر من ١٠ لـ ١٢٠، الطول من ١٠٠ لـ ٢٥٠ سم، الوزن من ٢٠ لـ ٤٠٠ كجم.')}</div>`;
   const u=$('#us');if(u)u.onclick=()=>{S.goal=s.goal;save();state.tab='day';render()}};
  $('#ex').onclick=exportFile;
  $('#rs').onclick=()=>{if(confirm(t("This erases all your data. Sure?"))){localStorage.removeItem(KEY);S=load();state.tab='day';render()}}}
@@ -121,7 +121,9 @@ function amt(n,g){if(n==='Eggs'||n==='بيض')return nu(Math.max(1,Math.round(g/
  const r=g>=50?Math.round(g/10)*10:Math.max(1,Math.round(g));return nu(r)+' '+t('g');}
 function planStart(d){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+1)%7));return dkey(x)}
 function weekDays(){const s=state.pw||planStart(today());return [...Array(7)].map((_,i)=>{const x=new Date(s+'T12:00:00');x.setDate(x.getDate()+i);return dkey(x)})}
-function planAdd(d,m,id,q){S.plan[d]=S.plan[d]||{};(S.plan[d][m]=S.plan[d][m]||[]).push({id,q});save()}
+const PASTMSG=()=>t('You can only plan for today or a future day.','تقدر تخطط لليوم أو لأيام جاية بس.');
+function planDaysOk(){let a=weekDays().filter(d=>d>=today());if(!a.length){const x=new Date(today()+'T12:00:00');a=[...Array(7)].map((_,i)=>{const y=new Date(x);y.setDate(y.getDate()+i);return dkey(y)})}return a}
+function planAdd(d,m,id,q){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<today()){alert(PASTMSG());return false}S.plan[d]=S.plan[d]||{};(S.plan[d][m]=S.plan[d][m]||[]).push({id,q});save();return true}
 function planItems(d){const o=[];const p=S.plan[d]||{};MEALS.forEach(([m])=>(p[m]||[]).forEach((x,i)=>o.push({m,i,d,...x})));return o}
 function shiftWeek(n){const x=new Date((state.pw||planStart(today()))+'T12:00:00');x.setDate(x.getDate()+7*n);state.pw=dkey(x);render()}
 const GRP=[['veg','Vegetables','الخضار'],['fruit','Fruit','الفاكهة'],['meat','Meat, poultry & fish','لحوم وفراخ وسمك'],['dairy','Dairy & eggs','ألبان وبيض'],['grain','Bread, rice & pasta','عيش ورز ومكرونة'],['pantry','Pantry','بقالة']];
@@ -133,9 +135,9 @@ function vPlan(){if(!state.pw)state.pw=planStart(today());const days=weekDays();
  <div class="dn"><button class="icon" id="wp" aria-label="Previous week">${AR?'›':'‹'}</button><b>${rng}</b><button class="icon" id="wn" aria-label="Next week">${AR?'‹':'›'}</button></div>`;
  if(state.pv==='plan'){
   days.forEach(d=>{const its=planItems(d);const tk=its.reduce((a,x)=>{const f=byId(x.id);return a+(f?f.k*x.q:0)},0);
-   h+=`<div class="card"><div class="row"><b>${d===today()?t('Today')+' · ':''}${dayLbl(d)}</b><span class="small">${its.length?nu(Math.round(tk))+' '+t('kcal'):''}</span></div>`;
+   h+=`<div class="card"><div class="row"><b>${d===today()?t('Today')+' · ':''}${dayLbl(d)}</b><span class="small">${d<today()?t('Past day','يوم فات')+(its.length?' · ':''):''}${its.length?nu(Math.round(tk))+' '+t('kcal'):''}</span></div>`;
    MEALS.forEach(([m,n,em])=>{const mi=its.filter(x=>x.m===m);
-    h+=`<div class="row" style="margin-top:8px"><span class="small">${em} ${n}</span><button class="icon" style="width:30px;height:30px;font-size:17px" data-pa="${d}|${m}" aria-label="${t('Add to plan','أضف للخطة')}">+</button></div>`;
+    h+=`<div class="row" style="margin-top:8px"><span class="small">${em} ${n}</span>${d<today()?'':`<button class="icon" style="width:30px;height:30px;font-size:17px" data-pa="${d}|${m}" aria-label="${t('Add to plan','أضف للخطة')}">+</button>`}</div>`;
     mi.forEach(x=>{const f=byId(x.id);if(!f)return;h+=`<div class="it"><div class="n">${esc(dn(f))}<small>${fmt(x.q)} × ${esc(ds(f))}</small></div><div class="k">${nu(Math.round(f.k*x.q))}</div><button class="x" data-pd="${d}|${m}|${x.i}" aria-label="${t('Delete')}">✕</button></div>`})});
    h+=`</div>`});
   h+=`<p class="small" style="text-align:center">${t('Tip: star dishes in Add, then tap the Favorites chip to build your week fast.','نصيحة: حط نجمة على الأكلات في صفحة أضف، وبعدين افتح المفضلة وابني أسبوعك بسرعة.')}</p>`;
@@ -150,7 +152,7 @@ function vPlan(){if(!state.pw)state.pw=planStart(today());const days=weekDays();
  $('#app').innerHTML=h;
  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{state.pv=b.dataset.pv;vPlan()});
  $('#wp').onclick=()=>shiftWeek(-1);$('#wn').onclick=()=>shiftWeek(1);
- document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const[d,m]=b.dataset.pa.split('|');state.target={date:d,meal:m};state.tab='add';render();scrollTo(0,0)});
+ document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const[d,m]=b.dataset.pa.split('|');if(d<today()){alert(PASTMSG());return}state.target={date:d,meal:m};state.tab='add';render();scrollTo(0,0)});
  document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const[d,m,i]=b.dataset.pd.split('|');S.plan[d][m].splice(+i,1);save();vPlan()});
  document.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const k=state.pw+'|'+c.dataset.ck;if(c.checked)S.checked[k]=1;else delete S.checked[k];save();const y=scrollY;vPlan();scrollTo(0,y)});
  const sh=$('#sh');if(sh)sh.onclick=()=>{const agg=groceries();let txt=t('Shopping list','قايمة المشتريات')+'\n';GRP.forEach(([g,en,ar])=>{const ks=Object.keys(agg).filter(k=>(ING[k]||['','pantry'])[1]===g);if(ks.length)txt+='\n'+t(en,ar)+'\n'+ks.map(k=>'- '+ingName(k)+': '+amt(k,agg[k])).join('\n')+'\n'});
