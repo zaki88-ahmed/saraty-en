@@ -140,3 +140,4 @@ main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08
 #rstbar.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 #rstbar button{background:none;border:0;color:#7fe0b4;font-weight:700;font-size:14px;padding:4px 6px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#rstbar{transition:none}}
+.bci{display:inline-block;vertical-align:middle;margin-inline-end:4px}.tool span .bci{width:26px;height:26px}h2 .bci{width:22px;height:22px}
