@@ -1,8 +1,8 @@
-/* Welcome screen: sign in with Google or continue as guest. Shown only when there is no session and no remembered guest choice. Works offline (guest). */
+/* Welcome/login gate: sign in with Google or continue as guest. Shown on every launch when there is no signed-in session (guest choice no longer skips it). Works offline (guest). */
 (function(){
 var GK='saraty.guest',MK='saraty.sync',m={};
 try{m=JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){}
-try{if(localStorage.getItem(GK)==='1'||m.uid||m.pend)return}catch(e){return}
+try{if(m.uid||m.pend)return}catch(e){return}
 var q='';try{q=new URLSearchParams(location.search).get('from')}catch(e){}
 var l=null;try{l=localStorage.getItem('saraty.lang')}catch(e){}
 var AR=(l||(q==='old'?'ar':((navigator.language||'en').toLowerCase().indexOf('ar')===0?'ar':'en')))==='ar';
