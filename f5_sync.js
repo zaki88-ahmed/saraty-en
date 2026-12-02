@@ -1,5 +1,5 @@
 /* Google sign-in + cross-device sync (Firebase Spark). Offline-first: the app never needs it. SDK loads only after the user taps sign in or when already signed in. The Gemini key (saraty.gk) is never read or synced. */
-window.BUILD='v70 · 1.9.0';
+window.BUILD='v71 · 1.9.0';
 (window.INIT=window.INIT||[]).push(function(){
 const FB={apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39a17.firebaseapp.com',projectId:'saraty-39a17',appId:'1:175322509775:web:f38c2e4479747e9e7da2ba',messagingSenderId:'175322509775'};
 const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/',MK='saraty.sync',MAXB=800000;
