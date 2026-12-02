@@ -4,10 +4,11 @@
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-const ar=new URLSearchParams(location.search).get('hl')==='ar';document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+const q=new URLSearchParams(location.search);const ar=q.get('hl')==='ar';document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
 const T=(a,e)=>ar?a:e;
+const ec=q.get('err');if(ec){const d=document.getElementById('m');d.textContent=T('الدخول داخل التطبيق ما كملش (الكود: ','Sign-in inside the app did not finish (code: ')+ec+'). ';}
 document.getElementById('t').textContent=T('تسجيل الدخول في سعراتي','Sign in to Saraty');
-document.getElementById('m').textContent=T('دوس الزرار، اختار حسابك، وبعدها هيرجعك للتطبيق.','Tap the button, pick your Google account, and you will be sent back to the app.');
+document.getElementById('m').textContent+=T('دوس الزرار، اختار حسابك، وبعدها هيرجعك للتطبيق.','Tap the button, pick your Google account, and you will be sent back to the app.');
 const go=document.getElementById('go');go.textContent=T('كمّل بجوجل','Continue with Google');
 const app=initializeApp({apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39a17.firebaseapp.com',projectId:'saraty-39a17',appId:'1:175322509775:web:f38c2e4479747e9e7da2ba',messagingSenderId:'175322509775'});
 const auth=getAuth(app);
