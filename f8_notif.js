@@ -27,13 +27,15 @@ function view(){const L=live();
  const rem=!!(S.rem&&S.rem.on);
  let h=`<h1>🔔 ${X('الإشعارات','Notifications')}</h1><div class="msg warn" role="note">${X('التنبيهات هنا بتتسجّل وسعراتي مفتوح بس. التطبيق مش بيبعت إشعارات وهو مقفول. اللي فاتك بيظهر هنا أول ما تفتح التطبيق.','These are recorded while Saraty is open. The app cannot send notifications while it is closed. Anything you missed shows here the next time you open the app.')}</div>`;
  h+=L.map((x,i)=>`<div class="card nt"><div class="row"><b>${x.i} ${esc(x.t)}</b></div><button class="btn sm" data-ntl="${i}" style="margin-top:8px">${esc(x.b)}</button></div>`).join('');
- if(N.items.length){h+=N.items.map(it=>`<div class="card nt${it.r?' rd':' nw'}" data-id="${esc(it.id)}"><div class="row"><b>${esc(txt(it))}</b></div><div class="small">${esc(when(it.ts))}</div>${it.type==='bk'?`<button class="btn sm" data-nto="bk" style="margin-top:8px">${X('افتح النسخ الاحتياطي','Open Backup')}</button>`:''}</div>`).join('');
+ if(N.items.length){h+=[...N.items].sort((a,b)=>String((b.d&&b.d.d)||'').localeCompare(String((a.d&&a.d.d)||''))||b.ts-a.ts).map(it=>`<div class="card nt${it.r?' rd':' nw'}" data-id="${esc(it.id)}"${it.type==='rep'?` data-ntc="rep" data-d="${esc(it.d.d)}" style="cursor:pointer"`:''}><div class="row"><b>${esc(txt(it))}</b></div><div class="small">${esc(when(it.ts))}</div>${it.type==='bk'?`<button class="btn sm" data-nto="bk" style="margin-top:8px">${X('افتح النسخ الاحتياطي','Open Backup')}</button>`:''}${it.type==='rep'?`<button class="btn sm" data-nto="rep" style="margin-top:8px">${X('افتح التقرير','Open report')}</button>`:''}</div>`).join('');
   h+=`<button class="btn ghost sm" id="ntc" style="margin-top:8px">${X('امسح الكل','Clear all')}</button>`}
  else if(!L.length)h+=`<div class="card nt"><b>${X('مفيش إشعارات','No notifications')}</b><p class="small">${X('لما تفوتك تذكيرة أو توصل لإنجاز جديد أو يحل ميعاد نسخة احتياطية هتلاقيه هنا.','Missed reminders, new streak milestones and backup reminders will show up here.')}</p></div>`;
  h+=`<div class="card"><div class="row"><span class="small">${rem?X('التذكيرات شغّالة (وسعراتي مفتوح بس).','Reminders are on (only while Saraty is open).'):X('التذكيرات مقفولة.','Reminders are off.')}</span></div><button class="btn ghost sm" id="ntr" style="margin-top:8px">${X('إعدادات التذكيرات','Reminder settings')}</button></div>`;
  $('#app').innerHTML=h;
  document.querySelectorAll('[data-ntl]').forEach(b=>b.onclick=()=>L[+b.dataset.ntl].go());
- document.querySelectorAll('[data-nto]').forEach(b=>b.onclick=()=>{state.tab='more';state.sub='backup';render()});
+ const goRep=c=>{window.REP_FOCUS=c.dataset.d||'';state.tab='more';state.sub='reports';render()};
+ document.querySelectorAll('[data-nto]').forEach(b=>b.onclick=()=>{if(b.dataset.nto==='rep'){goRep(b.closest('[data-d]'));return}state.tab='more';state.sub='backup';render()});
+ document.querySelectorAll('[data-ntc="rep"]').forEach(c=>c.onclick=ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('button'))return;goRep(c)});
  const c=$('#ntc');if(c)c.onclick=()=>{N.items=[];sv();view();badge()};
  $('#ntr').onclick=()=>{state.tab='more';state.sub='rem';render()};
  if(unread()){N.items.forEach(x=>{x.r=1});sv();setTimeout(badge,0)}}
