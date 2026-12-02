@@ -14,7 +14,7 @@ const mealSel=id=>`<select id="${id}" style="width:auto">${MEALS.map(m=>`<option
 const dshort=d=>new Date(d+'T12:00:00').toLocaleDateString(LOC,{weekday:'short'});
 const dfull=d=>new Date(d+'T12:00:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
 function addDays(d,n){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return dkey(x)}
-const isLogged=d=>(S.log[d]||[]).length>0;
+const isLogged=d=>(S.log[d]||[]).some(x=>!x.pa);
 
 /* ---------- 7. water ---------- */
 function waterCard(){const c=S.water[state.date]||0,g=S.wcup;let dr='';for(let i=0;i<Math.max(g,c);i++)dr+=`<span class="dr ${i<c?'on':''}">💧</span>`;
@@ -127,7 +127,7 @@ function parseBackup(txt){let o;const NOP=['__proto__','constructor','prototype'
  const d=o&&o.app==='saraty'&&o.data?o.data:o;if(!d||typeof d!=='object'||Array.isArray(d)||typeof d.log!=='object'||d.log===null||Array.isArray(d.log))return{err:X('الملف مش نسخة سعراتي صالحة.','This is not a valid Saraty backup.')};
  const c={},td=dkey(new Date()),DR=/^\d{4}-\d{2}-\d{2}$/,num=(v,lo,hi,df)=>{v=+v;return(v===v&&isFinite(v)&&v>=lo&&v<=hi)?v:df},str=(v,n)=>String(v==null?'':v).slice(0,n),isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
  KNOWN.forEach(k=>{if(d[k]!==undefined)c[k]=d[k]});const log={};
- Object.keys(c.log).forEach(day=>{if(DR.test(day)&&day<=td&&Array.isArray(c.log[day])){const a=c.log[day].filter(i=>i&&typeof i==='object'&&isFinite(i.k)&&i.k>=0&&i.k<=20000&&isFinite(i.q)&&i.q>0&&i.q<=100&&typeof i.n==='string').slice(0,300).map(i=>{const o={id:i.id,n:str(i.n,80),s:str(i.s,60),k:+i.k,p:num(i.p,0,2000,0),cb:num(i.cb,0,2000,0),f:num(i.f,0,2000,0),q:+i.q,m:['b','l','d','s'].includes(i.m)?i.m:'s'};if(typeof i.na==='string')o.na=str(i.na,80);if(typeof i.sa==='string')o.sa=str(i.sa,60);if(i.t!=null)o.t=num(i.t,0,4e12,0);return o});if(a.length)log[day]=a}});c.log=log;
+ Object.keys(c.log).forEach(day=>{if(DR.test(day)&&day<=td&&Array.isArray(c.log[day])){const a=c.log[day].filter(i=>i&&typeof i==='object'&&isFinite(i.k)&&i.k>=0&&i.k<=20000&&isFinite(i.q)&&i.q>0&&i.q<=100&&typeof i.n==='string').slice(0,300).map(i=>{const o={id:i.id,n:str(i.n,80),s:str(i.s,60),k:+i.k,p:num(i.p,0,2000,0),cb:num(i.cb,0,2000,0),f:num(i.f,0,2000,0),q:+i.q,m:['b','l','d','s'].includes(i.m)?i.m:'s'};if(typeof i.na==='string')o.na=str(i.na,80);if(typeof i.sa==='string')o.sa=str(i.sa,60);if(i.t!=null)o.t=num(i.t,0,4e12,0);if(i.pa)o.pa=1;return o});if(a.length)log[day]=a}});c.log=log;
  const wm={};(Array.isArray(c.weights)?c.weights:[]).forEach(e=>{if(e&&DR.test(e.d)&&e.d<=td&&isFinite(e.v)&&+e.v>=10&&+e.v<=400)wm[e.d]=Math.round(+e.v*10)/10});c.weights=Object.keys(wm).sort().map(d=>({d,v:wm[d]}));
  c.custom=(Array.isArray(c.custom)?c.custom:[]).filter(f=>f&&typeof f.n==='string'&&f.n.trim()&&isFinite(f.k)&&f.k>=0&&f.k<=5000).slice(0,500).map(f=>({id:f.id,n:str(f.n,60),a:'',c:'My foods',s:str(f.s,40),k:Math.round(+f.k),p:num(f.p,0,500,0),cb:num(f.cb,0,500,0),f:num(f.f,0,500,0),...(/^\d{6,14}$/.test(String(f.bc||''))?{bc:String(f.bc)}:{})}));
  ['recent','fav'].forEach(k=>{c[k]=Array.isArray(c[k])?c[k].filter(x=>isFinite(x)).slice(0,500):[]});
