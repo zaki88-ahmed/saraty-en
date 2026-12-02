@@ -19,7 +19,7 @@ const when=ts=>{try{return new Date(ts).toLocaleString(LOC,{weekday:'short',hour
 function txt(it){const d=it.d||{};
  if(it.type==='rem'){const l=RLBL[d.k];return l?X('فاتك: ','You missed: ')+X(l[0][0],l[0][1]):''}
  if(it.type==='st')return'🔥 '+X(nu(d.n)+' يوم تسجيل ورا بعض! كمّل.',nu(d.n)+'-day logging streak! Keep going.');
- if(it.type==='bk')return'💾 '+X('بقالك أكتر من أسبوع من غير نسخة احتياطية. خد نسخة دلوقتي.','No backup for over a week. Back up your data now.');return''}
+ if(it.type==='rep')return'📊 '+X('تقرير ','Report: ')+dateLabel(it.d.d)+': '+nu(it.d.k)+' / '+nu(it.d.g)+' '+X('سعرة','kcal');return''}
 function live(){const o=[];
  try{if(window.nudgeTest){const p=nudgeTest.pending();if(p)o.push({i:'🍽️',t:p.today?X('لسه ما سجّلتش وجبة النهارده.','A meal today is not logged yet.'):X('عشا إمبارح فاضي.','Yesterday\'s dinner is empty.'),go:()=>{state.tab='day';state.date=p.d;render()},b:X('افتح اليوم','Open Today')})}}catch(e){}
  return o}
@@ -37,6 +37,7 @@ function view(){const L=live();
  const c=$('#ntc');if(c)c.onclick=()=>{N.items=[];sv();view();badge()};
  $('#ntr').onclick=()=>{state.tab='more';state.sub='rem';render()};
  if(unread()){N.items.forEach(x=>{x.r=1});sv();setTimeout(badge,0)}}
+window.ntAddReport=(d,x)=>{if(!x)return false;const ok=add('rep:'+d,'rep',{d,k:x.k,g:x.g});if(ok){sv();badge();if(state.tab==='nt')view()}return ok};
 window.TABV=window.TABV||{};window.TABV.nt=view;
 const r0=window.render;
 window.render=function(){collect();const out=r0.apply(this,arguments);try{badge()}catch(e){}return out};
