@@ -20,6 +20,11 @@ const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dkey(new Date());
 let state={target:null,pv:'plan',pw:null,tab:'day',date:today(),cat:'*',q:'',meal:'b'};
+/* Midnight rollover: each day is keyed by date, so a fresh open starts at zero. If the app is left open past midnight while viewing the current day, follow the new day (and log to it). A user browsing a past day keeps that view. */
+let dayT=today();
+function rollCheck(){const t2=today();if(t2===dayT)return;const prev=dayT;dayT=t2;if(state.date===prev){state.date=t2;render()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollCheck()});
+setInterval(rollCheck,60000);
 function normAr(s){return String(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace(/\s+/g,' ').trim()}
 const ALL=()=>FOODS.concat(S.custom);
 const byId=id=>ALL().find(f=>f.id===id);
@@ -40,7 +45,7 @@ function vDay(){const T0=totals(state.date),g=S.goal,rem=g-T0.k;
  let h=`<h1>${t("Saraty")}</h1><div class="dn"><button class="icon" id="pv" aria-label="${t("Previous day")}">${AR?'›':'‹'}</button><b>${dateLabel(state.date)}</b><button class="icon" id="nx" aria-label="${t("Next day")}">${AR?'‹':'›'}</button></div>`;
  if(!g)h+=`<div class="msg warn">${t("You haven't set a calorie goal yet. Go to")} <a href="#" id="gs">${t('Settings','الإعدادات')}</a> ${t("and set it.")}</div>`;
  else h+=`<div class="card"><div class="sum">${ring(T0.k/g,rem<0)}<div><div class="small">${t("Remaining today")}</div><div class="big" style="color:${rem<0?'#dc2626':'inherit'}">${nu(Math.abs(Math.round(rem)))}</div><div class="small">${rem<0?t("kcal over goal"):t('kcal','سعرة حرارية')}</div></div></div>
- <div class="stats"><div><b>${nu(Math.round(g))}</b><span class="small">${t("Goal")}</span></div><div><b>${nu(Math.round(T0.k))}</b><span class="small">${t("Eaten")}</span></div></div></div>`;
+ <div class="stats"><button type="button" id="ged" title="${t("Edit goal","تعديل الهدف")}" style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start"><b>${nu(Math.round(g))}</b><span class="small">${t("Goal")} ✎</span></button><div><b>${nu(Math.round(T0.k))}</b><span class="small">${t("Eaten")}</span></div></div></div>`;
 
  h+=dayExtras();
  const mc=[[t("Protein"),T0.p,'#14b8a6'],[t("Carbs"),T0.cb,'#f59e0b'],[t("Fat"),T0.f,'#dc2626']],tot=(T0.p*4+T0.cb*4+T0.f*9)||1,sh=[T0.p*4,T0.cb*4,T0.f*9];
@@ -50,7 +55,7 @@ function vDay(){const T0=totals(state.date),g=S.goal,rem=g-T0.k;
   its.forEach(x=>{h+=`<div class="it">${x.ph?'<img class="th" src="'+x.ph+'" alt="">':''}<div class="n">${esc(dn(x))}<small>${fmt(x.q)} × ${esc(ds(x))}</small></div><div class="k">${nu(Math.round(x.k*x.q))}</div><button class="x" data-del="${x.i}" aria-label="${t("Delete")}">✕</button></div>`});
   h+=`</div>`});
  $('#app').innerHTML=h;bindDayExtras();
- $('#pv').onclick=()=>shift(-1);$('#nx').onclick=()=>shift(1);const gs=$('#gs');if(gs)gs.onclick=e=>{e.preventDefault();state.tab='set';render()};
+ $('#pv').onclick=()=>shift(-1);$('#nx').onclick=()=>shift(1);const gs=$('#gs');if(gs)gs.onclick=e=>{e.preventDefault();state.tab='set';render()};const ged=$('#ged');if(ged)ged.onclick=()=>window.GOAL_EDIT&&GOAL_EDIT();
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{state.meal=b.dataset.add;state.tab='add';render()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.log[state.date].splice(+b.dataset.del,1);save();render()})}
 function vAdd(){const cats=allCats();
