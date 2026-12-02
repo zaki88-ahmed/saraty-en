@@ -42,7 +42,12 @@ window.NATIVE_TEST=function(){return window.NATIVE_ASK().then(function(ok){if(!o
 /* Google sign-in inside the app: a WebView cannot do the Google popup, so sign in in the phone's browser and come back through saraty-en://auth */
 (function(){var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;
  var PAGE='https://zaki88-ahmed.github.io/saraty-en/native-auth.html';
- window.NATIVE_SIGNIN_OPEN=function(){var l=localStorage.getItem('saraty.lang')==='ar'?'ar':'en';location.href=PAGE+'?hl='+l+'&t='+Date.now()};
+ var WCID='175322509775-97g4rb8feahjpas8ncupl449idnh5g0t.apps.googleusercontent.com';
+ function viaBrowser(){var l=localStorage.getItem('saraty.lang')==='ar'?'ar':'en';location.href=PAGE+'?hl='+l+'&t='+Date.now()}
+ /* 1) native Google account sheet inside the app (no browser, no extra tap). 2) if that is not set up or fails, sign in through the browser page. */
+ window.NATIVE_SIGNIN_OPEN=function(){var SL=C&&C.Plugins&&C.Plugins.SocialLogin;if(!SL){viaBrowser();return}
+  var t=new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},25000)});
+  Promise.race([SL.initialize({google:{webClientId:WCID}}).then(function(){return SL.login({provider:'google',options:{scopes:['email','profile']}})}),t]).then(function(r){var x=r&&r.result;var it=x&&x.idToken;if(!it)throw new Error('no token');var at=x.accessToken&&x.accessToken.token;window.SIGNIN_CRED&&window.SIGNIN_CRED(it,at||null)}).catch(function(e){try{window.NATIVE_LAST_ERR=String(e&&(e.message||e.code)||e).slice(0,80)}catch(_){}viaBrowser()})};
  function handle(u){try{if(!u||u.indexOf('saraty-en://auth')!==0)return;var q=new URLSearchParams(u.split('?')[1]||'');var it=q.get('it'),at=q.get('at');if(!it&&!at){window.SIGNIN_FAIL&&window.SIGNIN_FAIL();return}window.SIGNIN_CRED&&window.SIGNIN_CRED(it,at)}catch(e){}}
  if(A){try{A.addListener('appUrlOpen',function(e){handle(e&&e.url)})}catch(e){}try{A.getLaunchUrl().then(function(r){handle(r&&r.url)}).catch(function(){})}catch(e){}}
 })();
