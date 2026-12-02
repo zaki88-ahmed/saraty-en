@@ -20,7 +20,8 @@ const isLogged=d=>(S.log[d]||[]).length>0;
 function waterCard(){const c=S.water[state.date]||0,g=S.wcup;let dr='';for(let i=0;i<Math.max(g,c);i++)dr+=`<span class="dr ${i<c?'on':''}">💧</span>`;
  return `<div class="card"><div class="row"><b>💧 ${X('المية','Water')}</b><span><b>${nu(c)}</b><span class="small"> / ${nu(g)} ${X('كوباية','cups')}</span></span></div><div class="drops">${dr}</div>
  <div class="row" style="margin-top:8px"><button class="icon" id="wtm" aria-label="${X('نقّص','Less')}">−</button><span class="small">${nu(c*250)} ${X('مل','ml')} · ${X('الكوباية ٢٥٠ مل','a cup is 250 ml')}</span><button class="icon" id="wtp" aria-label="${X('زوّد','More')}">+</button></div></div>`}
-function bindWater(){const m=$('#wtm'),p=$('#wtp');if(!m)return;m.onclick=()=>{S.water[state.date]=Math.max(0,(S.water[state.date]||0)-1);save();render()};p.onclick=()=>{S.water[state.date]=Math.min(30,(S.water[state.date]||0)+1);save();render()}}
+function wtSet(v){S.water[state.date]=v;save();const m=$('#wtm'),c=m&&m.closest('.card');if(!c){render();return}const y=scrollY,h=document.createElement('div');h.innerHTML=waterCard();c.replaceWith(h.firstElementChild);bindWater();scrollTo(0,y);const b=$('#wtp');if(b&&document.activeElement===document.body){}}
+function bindWater(){const m=$('#wtm'),p=$('#wtp');if(!m)return;m.onclick=()=>wtSet(Math.max(0,(S.water[state.date]||0)-1));p.onclick=()=>wtSet(Math.min(30,(S.water[state.date]||0)+1))}
 /* ---------- 5. streaks and badges ---------- */
 function onGoal(d){const g=S.goal;if(!g||!isLogged(d))return false;const k=totals(d).k;return S.profile&&S.profile.goal==='gain'?k>=g*.95:(k>=g*.6&&k<=g*1.05)}
 const waterOk=d=>(S.water[d]||0)>=S.wcup;
