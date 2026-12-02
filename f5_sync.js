@@ -1,5 +1,5 @@
 /* Google sign-in + cross-device sync (Firebase Spark). Offline-first: the app never needs it. SDK loads only after the user taps sign in or when already signed in. The Gemini key (saraty.gk) is never read or synced. */
-window.BUILD='v78 · 1.9.7';
+window.BUILD='v79 · 1.9.8';
 (window.INIT=window.INIT||[]).push(function(){
 const FB={apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39a17.firebaseapp.com',projectId:'saraty-39a17',appId:'1:175322509775:web:f38c2e4479747e9e7da2ba',messagingSenderId:'175322509775'};
 const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/',MK='saraty.sync',MAXB=800000;
@@ -44,7 +44,7 @@ document.addEventListener('pointerdown',e=>{try{if(!sdk&&e.target&&e.target.clos
 window.SIGNIN_PRELOAD=()=>{if(navigator.onLine===false)return;load().catch(()=>{})};
 function login(){if(lbusy)return;err='';msg=X('بفتح جوجل...','Opening Google...');lbusy=true;const ready=!!sdk;const bt=document.getElementById('li');if(bt)bt.disabled=true;try{draw()}catch(e){}
  const done=()=>{lbusy=false;msg='';draw()};
- const prov=()=>new sdk.au.GoogleAuthProvider();
+ const prov=()=>{const g=new sdk.au.GoogleAuthProvider();try{g.setCustomParameters({prompt:'select_account',hl:X('ar','en')})}catch(e){}return g};
  const bad=e=>{ecode=String((e&&e.code)||(e&&e.message)||e).slice(0,40);err=(e&&e.code)?X('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String(e.code).slice(0,60):X('مقدرتش أحمّل تسجيل جوجل. اتأكد من الإنترنت وجرّب تاني.','Could not load Google sign-in. Check your internet and try again.');done()};
  const blocked=()=>{ecode='popup-blocked';err=X('المتصفح منع نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة للموقع ودوس "سجّل بجوجل" تاني، أو كمّل كضيف من غير حساب.','The browser blocked the sign-in window. Allow pop-ups for this site and tap Sign in with Google again, or continue as guest without an account.');done()};
  const pop=()=>{sdk.au.signInWithPopup(sdk.auth,prov()).then(done,e=>{const c=e&&e.code;
