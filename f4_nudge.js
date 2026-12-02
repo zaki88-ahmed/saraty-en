@@ -18,7 +18,7 @@ function banner(){if(state.tab!=='day'||state.date!==today())return'';const p=pe
  return`<div class="card nudge"><div class="row"><b>🍽️ ${msg}</b><button class="x" data-nd="x" aria-label="dismiss">✕</button></div><div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-nd="log">${X('سجّله','Log it')}</button><button class="x small" data-nd="skip">${X('ما أكلتش','I skipped it')}</button></div></div>`}
 function bind(){const p=pending();document.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{if(!p)return;const n=NS(),a=b.dataset.nd;
  if(a==='log'){state.date=p.d;state.meal=p.k;state.tab='add';render();return}
- const o=a==='skip'?n.skip:n.dis;(o[p.d]=o[p.d]||{})[p.k]=1;const ks=Object.keys(n.skip).concat(Object.keys(n.dis));[n.skip,n.dis].forEach(m=>Object.keys(m).sort().slice(0,-5).forEach(k=>delete m[k]));save();render()})}
+ const o=a==='skip'?n.skip:n.dis;(o[p.d]=o[p.d]||{})[p.k]=1;const ks=Object.keys(n.skip).concat(Object.keys(n.dis));[n.skip,n.dis].forEach(m=>Object.keys(m).sort().slice(0,-5).forEach(k=>delete m[k]));save();const cd=document.querySelector('.nudge');if(cd)cd.remove();else render()})}
 function view(){const host=$('#sub')||$('#app'),n=NS();
  host.innerHTML=`<h1>🔔 ${X('تنبيه نسيت تسجّل','Forgot-to-log nudge')}</h1><p class="sub">${X('كارت بسيط في "اليوم" لو عدّى وقت وجبة وما سجّلتش حاجة فيها.','A simple card on Today when a meal time has passed and nothing is logged for it.')}</p>
  <div class="card"><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="non" style="width:auto" ${n.on?'checked':''}><b>${X('شغّل التنبيه','Turn the nudge on')}</b></label>
