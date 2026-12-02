@@ -43,11 +43,11 @@ window.NATIVE_TEST=function(){return window.NATIVE_ASK().then(function(ok){if(!o
 (function(){var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;
  var PAGE='https://zaki88-ahmed.github.io/saraty-en/native-auth.html';
  var WCID='175322509775-97g4rb8feahjpas8ncupl449idnh5g0t.apps.googleusercontent.com';
- function viaBrowser(){var l=localStorage.getItem('saraty.lang')==='ar'?'ar':'en';location.href=PAGE+'?hl='+l+'&t='+Date.now()}
- /* 1) native Google account sheet inside the app (no browser, no extra tap). 2) if that is not set up or fails, sign in through the browser page. */
- window.NATIVE_SIGNIN_OPEN=function(){var SL=C&&C.Plugins&&C.Plugins.SocialLogin;if(!SL){viaBrowser();return}
-  var t=new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},25000)});
-  Promise.race([SL.initialize({google:{webClientId:WCID}}).then(function(){return SL.login({provider:'google',options:{scopes:['email','profile']}})}),t]).then(function(r){var x=r&&r.result;var it=x&&x.idToken;if(!it)throw new Error('no token');var at=x.accessToken&&x.accessToken.token;window.SIGNIN_CRED&&window.SIGNIN_CRED(it,at||null)}).catch(function(e){try{window.NATIVE_LAST_ERR=String(e&&(e.message||e.code)||e).slice(0,80)}catch(_){}viaBrowser()})};
+ function viaBrowser(code){var l=localStorage.getItem('saraty.lang')==='ar'?'ar':'en';location.href=PAGE+'?hl='+l+'&t='+Date.now()+(code?'&err='+encodeURIComponent(code):'')}
+ /* 1) native Google account sheet inside the app (no browser, no extra tap). 2) if that is not set up or fails, sign in through the browser page. On failure the short code in NATIVE_LAST_ERR is passed to the fallback page so it can be seen. */
+ window.NATIVE_SIGNIN_OPEN=function(){var SL=C&&C.Plugins&&C.Plugins.SocialLogin;if(!SL){viaBrowser('N1 no-plugin');return}
+  var t=new Promise(function(_,rej){setTimeout(function(){rej(new Error('N3 timeout'))},25000)});
+  Promise.race([SL.initialize({google:{webClientId:WCID}}).catch(function(e){throw new Error('N2 init:'+String(e&&(e.message||e.code)||e).slice(0,50))}).then(function(){return SL.login({provider:'google',options:{scopes:['email','profile']}})}).catch(function(e){throw new Error(/^N2 /.test(e&&e.message||'')?e.message:'N5 login:'+String(e&&(e.message||e.code)||e).slice(0,50))}),t]).then(function(r){var x=r&&r.result;var it=x&&x.idToken;if(!it)throw new Error('N4 no-token');var at=x.accessToken&&x.accessToken.token;window.SIGNIN_CRED&&window.SIGNIN_CRED(it,at||null)}).catch(function(e){var c='N2 error';try{c=String(e&&(e.message||e.code)||e).slice(0,70)||c}catch(_){}try{window.NATIVE_LAST_ERR=c}catch(_){}viaBrowser(c)})};
  function handle(u){try{if(!u||u.indexOf('saraty-en://auth')!==0)return;var q=new URLSearchParams(u.split('?')[1]||'');var it=q.get('it'),at=q.get('at');if(!it&&!at){window.SIGNIN_FAIL&&window.SIGNIN_FAIL();return}window.SIGNIN_CRED&&window.SIGNIN_CRED(it,at)}catch(e){}}
  if(A){try{A.addListener('appUrlOpen',function(e){handle(e&&e.url)})}catch(e){}try{A.getLaunchUrl().then(function(r){handle(r&&r.url)}).catch(function(){})}catch(e){}}
 })();
