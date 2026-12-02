@@ -81,41 +81,104 @@ function barcodeSheet(){let stream=null,stop=false,timer=null,stopEan=null;const
 /* ---- 1. photo ---- */
 const GK='saraty.gk',GM='saraty.gm';
 function shrink(file,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=no;im.src=u})}
-function gkGuide(){return `<div class="card gkg"><b>${X('إزاي تجيب مفتاحك المجاني','How to get your free key')}</b><ol class="small" style="margin:6px 0;padding-inline-start:20px"><li>${X('دوس الزرار تحت. هيفتح Google AI Studio في المتصفح، وسجّل بحساب جوجل بتاعك.','Tap the button below. Google AI Studio opens in your browser. Sign in with your Google account.')}</li><li>${X('وافق على الشروط، وبعدين دوس Create API key. (لو أول مرة، Google بتعمل مشروع ومفتاح تلقائي.)','Accept the terms, then tap Create API key. (If it is your first time, Google creates a default project and key for you.)')}</li><li>${X('انسخ المفتاح وارجع هنا والصقه في الخانة.','Copy the key, come back here and paste it in the box.')}</li></ol><p class="small">${X('مجاني ومن غير بطاقة. المفتاح بتاعك أنت، ومش بنشوفه ومش بيتبعت غير لـ Google.','Free, no card needed. The key is yours; we never see it and it is sent only to Google.')}</p><a class="btn ghost" id="gkopen" style="display:block;text-align:center;box-sizing:border-box;margin-top:8px;text-decoration:none" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">${X('افتح Google AI Studio','Open Google AI Studio')}</a></div>`}
+function gkGuide(){return `<div class="card gkg"><b>${X('خلّي الذكاء الاصطناعي يشتغل (مجاني)','Turn on free AI')}</b><ol class="small" style="margin:6px 0;padding-inline-start:20px"><li>${X('دوس "هات الوصول المجاني" وسجّل بحساب جوجل.','Tap "Get free access" and sign in with Google.')}</li><li>${X('دوس Create API key. ده الكود بتاعك.','Tap Create API key. That is your access code.')}</li><li>${X('ارجع هنا ودوس "الصق الكود".','Come back here and tap "Paste my code".')}</li></ol><a class="btn" id="gkopen" style="display:block;text-align:center;box-sizing:border-box;margin-top:8px;text-decoration:none;font-size:17px;padding:15px 16px" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">${X('هات الوصول المجاني','Get free access')}</a><button class="btn ghost" id="gkpaste" style="margin-top:8px">${X('الصق الكود','Paste my code')}</button><div id="gkst" class="small" role="status" style="margin-top:6px"></div><p class="small">${X('مجاني ومن غير بطاقة. الكود بتاعك أنت ومش بنشوفه، وبيتبعت لجوجل بس لما تستخدم الذكاء الاصطناعي.','Free, no card needed. The code is yours; we never see it and it is sent only to Google when you use the AI.')}</p></div>`}
+const GKB='https://generativelanguage.googleapis.com/v1beta/';
+async function gkCheck(key){
+ if(navigator.onLine===false)return{ok:false,m:X('اتصل بالإنترنت عشان نتأكد من الكود.','Connect to the internet so we can check the code.')};
+ try{const r=await fetch(GKB+'models',{headers:{'x-goog-api-key':key}});
+  if(r.ok||r.status===429)return{ok:true};
+  if(r.status===400||r.status===401||r.status===403)return{ok:false,m:X('الكود ده مش مقبول. انسخه تاني من جوجل والصقه.','That code was not accepted. Copy it again from Google and paste it.')};
+  return{ok:false,m:X('جوجل مشغولة دلوقتي. جرّب بعد شوية.','Google is busy right now. Try again shortly.')}}
+ catch(e){return{ok:false,m:X('معرفتش أتواصل مع جوجل. اتأكد من الإنترنت وجرّب تاني.','Could not reach Google. Check your connection and try again.')}}}
+function gkClean(v){return String(v||'').trim().replace(/^["'`]+|["'`]+$/g,'').replace(/\s+/g,'')}
+async function gkSave(v,st,done){v=gkClean(v);const s=document.getElementById('gkst');const say=(m,bad)=>{if(s){s.textContent=m;s.style.color=bad?'var(--r)':''}};
+ if(v.length<20||v.length>200){say(X('ده شكله مش كود صح. انسخ الكود كله من جوجل.','That does not look like a full code. Copy the whole code from Google.'),1);return false}
+ say(X('بتأكد من الكود…','Checking the code…'));const c=await gkCheck(v);
+ if(!c.ok){say(c.m,1);return false}
+ localStorage.setItem(GK,v);localStorage.removeItem(GM);localStorage.removeItem(GML);say(X('تمام، الكود شغّال.','Done, the code works.'));if(done)done();return true}
+function gkWire(inputId,done){const p=document.getElementById('gkpaste');if(!p)return;
+ p.onclick=async()=>{const s=document.getElementById('gkst');let t='';
+  try{t=await navigator.clipboard.readText()}catch(e){if(s){s.style.color='';s.textContent=X('مقدرتش أقرا الكليبورد. اضغط مطوّل في الخانة تحت والصق الكود.','Could not read the clipboard. Press and hold the box below and paste the code.')}const i=document.getElementById(inputId);if(i)i.focus();return}
+  if(!gkClean(t)){if(s){s.style.color='';s.textContent=X('الكليبورد فاضي. انسخ الكود من جوجل الأول.','The clipboard is empty. Copy the code from Google first.')}return}
+  const i=document.getElementById(inputId);if(i)i.value=gkClean(t);gkSave(t,null,done)}}
+window.gkSave=gkSave;window.gkWire=gkWire;
 function gerr(e){const m=String((e&&e.message)||e||'');
+ if(e&&e.kind){const d=e.detail?' ['+e.detail.slice(0,90)+']':'';
+  if(e.kind==='key')return X('جوجل مرفضتش الكود. انسخه تاني من AI Studio والصقه.','Google did not accept your code. Copy it again from AI Studio and paste it.')+d;
+  if(e.kind==='quota')return X('وصلت للحد المجاني من جوجل (يومي أو في الدقيقة). جرّب بعد شوية أو بكرة.','You reached Google\'s free limit (daily or per minute). Try in a little while or tomorrow.')+d;
+  if(e.kind==='busy')return X('سيرفرات جوجل مزدحمة دلوقتي. جرّبنا '+(e.tried||1)+' محاولة. جرّب تاني بعد دقيقة.','Google\'s AI servers are overloaded right now. We tried '+(e.tried||1)+' times. Try again in a minute.')+d;
+  if(e.kind==='net')return X('مفيش اتصال بجوجل. اتأكد من الإنترنت.','Could not reach Google. Check your connection.')+d;
+  return X('جوجل رجّعت رد مش مفهوم. جرّب تاني.','Google sent a reply the app could not use. Try again.')+d}
  if(navigator.onLine===false||/failed to fetch|networkerror|load failed|network request/i.test(m))return X('مفيش اتصال بالإنترنت أو جوجل مش متاح دلوقتي.','No connection, or Google is not reachable right now.');
  if(/api key|api_key|permission|unauthor|forbidden|invalid/i.test(m))return X('مفتاح Gemini مش مقبول. اتأكد إنك لصقته صح.','Gemini did not accept the key. Check that you pasted it correctly.');
  if(/quota|exhaust|rate|limit|429/i.test(m))return X('وصلت للحد المجاني لمفتاحك. جرّب بعد شوية.','Your free key limit was reached. Try again in a while.');
  if(/overload|unavailable|high demand|try again|50\d|internal|bad gateway|timeout/i.test(m))return X('خدمة Gemini مشغولة دلوقتي. جرّب تاني بعد شوية.','Gemini is busy right now. Try again shortly.');
  if(/json|unexpected|syntax|empty|no model/i.test(m))return X('جاوبت بحاجة مش مفهومة. جرّب تاني.','Gemini sent an answer the app could not read. Try again.');
  return X('حصلت مشكلة. جرّب تاني.','Something went wrong. Try again.')}
-async function geminiEstimate(dataUrl){const key=localStorage.getItem(GK);if(!key)throw new Error('nokey');const B='https://generativelanguage.googleapis.com/v1beta/';let model=localStorage.getItem(GM);
- if(!model){const r=await fetch(B+'models',{headers:{'x-goog-api-key':key}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);
-  const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash$/.test(m.name)).map(m=>m.name).sort().reverse();model=ms[0];if(!model)throw new Error('no model');localStorage.setItem(GM,model)}
+const GML='saraty.gml';
+function gErr(kind,det,msg){const e=new Error(msg||kind);e.kind=kind;e.detail=det||'';return e}
+async function gModels(key,force){let c=null;try{c=JSON.parse(localStorage.getItem(GML)||'null')}catch(e){}
+ if(!force&&c&&c.l&&c.l.length&&Date.now()-c.t<864e5)return c.l;
+ let r;try{r=await fetch(GKB+'models',{headers:{'x-goog-api-key':key}})}catch(e){throw gErr('net','',String(e&&e.message||e))}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw gErr(r.status===400||r.status===401||r.status===403?'key':r.status===429?'quota':'busy','HTTP '+r.status+((j.error&&j.error.message)?': '+String(j.error.message).slice(0,100):''));
+ const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,'')).filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n));
+ const ver=n=>parseFloat(n.match(/gemini-([\d.]+)/)[1]),fl=ok.filter(n=>!/lite$/.test(n)).sort((a,b)=>ver(b)-ver(a)),lt=ok.filter(n=>/lite$/.test(n)).sort((a,b)=>ver(b)-ver(a));
+ const l=[...fl.slice(0,2),...lt.slice(0,2)];if(!l.length)throw gErr('other','no model');
+ localStorage.setItem(GML,JSON.stringify({t:Date.now(),l}));return l}
+window.GEM_BACKOFF=window.GEM_BACKOFF||[1200,2500];
+async function gemCall(key,body){
+ let list=await gModels(key),last=null,tried=0;
+ for(const m of list){
+  for(let a=0;a<=window.GEM_BACKOFF.length;a++){
+   tried++;let r;try{r=await fetch(GKB+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(e){last=gErr('net','',String(e&&e.message||e));break}
+   const j=await r.json().catch(()=>({}));
+   if(r.ok){const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts.map(p=>p.text||'').join('');if(t)return t;last=gErr('other','empty answer from '+m);break}
+   const det='HTTP '+r.status+' ('+m+')'+((j.error&&j.error.message)?': '+String(j.error.message).slice(0,100):'');
+   if(r.status===400||r.status===401||r.status===403){if(/api key|api_key|key not valid|permission|unauth/i.test(det)||r.status!==400)throw gErr('key',det);last=gErr('other',det);break}
+   if(r.status===404){try{localStorage.removeItem(GML)}catch(e){}last=gErr('other',det);break}
+   if(r.status===429){last=gErr('quota',det);break}
+   last=gErr('busy',det);if(a<window.GEM_BACKOFF.length)await new Promise(ok=>setTimeout(ok,window.GEM_BACKOFF[a]))}
+ }
+ if(last){last.tried=tried;throw last}throw gErr('other','no result')}
+window.gemCall=gemCall;
+async function geminiEstimate(dataUrl){const key=localStorage.getItem(GK);if(!key)throw new Error('nokey');
  const prompt='You are a nutritionist for Egyptian and Arab food. Look at the photo and list each distinct food or dish visible with a realistic estimate for the portion shown. Reply with JSON only: {"items":[{"name_ar":"Egyptian Arabic name","name_en":"English name","grams":number,"kcal":number,"protein":number,"carbs":number,"fat":number}]}. If there is no food, return {"items":[]}.';
- const r=await fetch(B+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:dataUrl.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
- const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===404)localStorage.removeItem(GM);throw new Error((j.error&&j.error.message)||'HTTP '+r.status)}
- const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');const o=JSON.parse(String(t).replace(/^```json|```$/g,'').trim());
+ const t=await gemCall(key,{contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:dataUrl.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}});
+ let o;try{o=JSON.parse(String(t).replace(/^```json|```$/g,'').trim())}catch(e){throw gErr('other','unreadable answer')}
  return(o.items||[]).filter(i=>i&&isFinite(i.kcal)).slice(0,8)}
 function photoSheet(){let big=null,thumb=null,q=1,pick=null;
  const base=()=>{const m=state.meal;const rc=(S.recent||[]).map(byId).filter(Boolean);const fv=(S.fav||[]).map(byId).filter(Boolean);const l=[...new Map([...rc,...fv].map(f=>[f.id,f])).values()];if(l.length<6)[29,1,4,15,73,51,6,23,147,130].forEach(i=>{const f=byId(i);if(f&&!l.includes(f))l.push(f)});return l.slice(0,10)};
  sheet(`${sHead('📷 '+X('صوّر أكلك','Photo of your meal'))}<input type="file" id="pf" accept="image/*" capture="environment" hidden><button class="btn" id="pb">${X('افتح الكاميرا / اختار صورة','Open camera / choose photo')}</button><div id="pvw"></div>`,sh=>{
   const draw=()=>{const key=!!localStorage.getItem(GK);$("#pvw").innerHTML=`<img class="ph" src="${big}" alt="">
-   <div class="card"><b>${X('إيه الأكلة؟','What is it?')}</b><div class="small">${key?X('دوس "قدّر من الصورة" فوق، أو اختار الأكلة بنفسك من هنا. الصورة بتتحفظ مع الأكلة.','Tap "Estimate from photo" above, or pick the dish yourself here. The photo is saved with the entry.'):X('من غير مفتاح Gemini التطبيق مش بيتعرف على الأكلة من الصورة. اختارها من هنا، والصورة بتتحفظ مع الأكلة.','Without a Gemini key the app cannot identify the dish from a photo. Pick it here; the photo is saved with the entry.')}</div>
+   <div class="card"><b>${X('إيه الأكلة؟','What is it?')}</b><div class="small">${key?X('دوس "قدّر من الصورة" فوق، أو اختار الأكلة بنفسك من هنا. الصورة بتتحفظ مع الأكلة.','Tap "Estimate from photo" above, or pick the dish yourself here. The photo is saved with the entry.'):X('من غير الوصول المجاني التطبيق مش بيتعرف على الأكلة من الصورة. اختارها من هنا، والصورة بتتحفظ مع الأكلة.','Without free AI access the app cannot identify the dish from a photo. Pick it here; the photo is saved with the entry.')}</div>
    <input id="pss" type="search" placeholder="${X('دوّر على الأكلة...','Search the dish...')}" style="margin-top:8px"><div id="pll" style="max-height:170px;overflow:auto"></div>
    ${pick?`<div class="msg"><b>${esc(dn(pick))}</b> · ${esc(ds(pick))}</div><div class="chips">${[[.5,X('صغير ×٠٫٥','Small ×0.5')],[1,X('عادي ×١','Normal ×1')],[1.5,X('كبير ×١٫٥','Large ×1.5')],[2,X('كبير جدًا ×٢','Huge ×2')]].map(a=>`<button class="chip ${q===a[0]?'on':''}" data-pq="${a[0]}">${a[1]}</button>`).join('')}</div><div class="mm"><div><b>${nu(Math.round(pick.k*q))}</b><span class="small">${X('سعرة','kcal')}</span></div><div><b>${fmt(pick.p*q)}</b><span class="small">${X('بروتين','Protein')}</span></div><div><b>${fmt(pick.cb*q)}</b><span class="small">${X('كارب','Carbs')}</span></div><div><b>${fmt(pick.f*q)}</b><span class="small">${X('دهون','Fat')}</span></div></div><div class="row"><span class="small">${X('هتتضاف في:','Add to:')}</span>${mealSel('pml')}</div><button class="btn" id="pok" style="margin-top:8px">${X('أضف','Add')}</button>`:''}</div>
-   <div class="card"><b>🤖 ${X('تقدير بالذكاء الاصطناعي (اختياري)','AI estimate (optional)')}</b>${key?`<button class="btn ghost" id="pai" style="margin-top:8px">${X('قدّر من الصورة','Estimate from photo')}</button><div id="par"></div><button class="x small" id="pkr">${X('امسح المفتاح','Remove key')}</button>`:`${window.GKUID()?'':`<p class="small"><b>${X('سجّل دخول الأول: مفتاح Gemini بيتربط بحسابك.','Sign in first: your Gemini key is tied to your account.')}</b></p><button class="btn ghost" id="pgi">${X('سجّل بجوجل','Sign in with Google')}</button>`}<p class="small">${X('محتاج مفتاح Gemini مجاني (من Google AI Studio، من غير بطاقة). الصورة بتتبعت لجوجل لما تدوس تقدّر، والتقدير تقريبي. المفتاح بيتخزن على موبايلك بس ومش بيدخل في النسخة الاحتياطية.','Needs a free Gemini key (Google AI Studio, no card). The photo is sent to Google only when you tap estimate, and the estimate is approximate. The key stays on this device and is not in backups.')}</p>${window.GKUID()?`${gkGuide()}<input id="pk" placeholder="${X('الصق المفتاح هنا','Paste key here')}" autocomplete="off"><button class="btn ghost" id="pks" style="margin-top:8px">${X('احفظ المفتاح','Save key')}</button>`:''}`}</div>`;
+   <div class="card"><b>🤖 ${X('تقدير بالذكاء الاصطناعي (اختياري)','AI estimate (optional)')}</b>${key?`<button class="btn ghost" id="pai" style="margin-top:8px">${X('قدّر من الصورة','Estimate from photo')}</button><div id="par"></div><button class="x small" id="pkr">${X('امسح الكود','Remove code')}</button>`:`${window.GKUID()?'':`<p class="small"><b>${X('سجّل دخول الأول: الوصول للذكاء الاصطناعي بيتربط بحسابك.','Sign in first: your AI access is tied to your account.')}</b></p><button class="btn ghost" id="pgi">${X('سجّل بجوجل','Sign in with Google')}</button>`}<p class="small">${X('الصورة بتتبعت لجوجل لما تدوس تقدّر بس، والتقدير تقريبي. الكود بيتخزن على موبايلك بس ومش بيدخل في النسخة الاحتياطية.','The photo is sent to Google only when you tap estimate, and the estimate is approximate. The code stays on this device and is not in backups.')}</p>${window.GKUID()?`${gkGuide()}<input id="pk" placeholder="${X('الصق الكود هنا','Paste your code here')}" autocomplete="off"><button class="btn ghost" id="pks" style="margin-top:8px">${X('احفظ الكود','Save code')}</button>`:''}`}<p class="small" dir="ltr" style="opacity:.6">${esc(window.BUILD||'')}</p></div>`;
    if(key){const cs=[...$("#pvw").children].filter(x=>x.classList.contains('card'));const ai=cs[cs.length-1],pk=cs[0];if(ai&&pk&&ai!==pk)pk.parentNode.insertBefore(ai,pk)}
    const lst=(items)=>{$('#pll').innerHTML=items.map(f=>`<button class="res" data-pp="${f.id}"><div class="n">${esc(dn(f))}<small>${esc(ds(f))}</small></div><b>${nu(f.k)}</b></button>`).join('');$('#pll').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{pick=byId(+b.dataset.pp);q=1;draw()})};
    lst(base());$('#pss').oninput=e=>{const v=e.target.value.trim();lst(v?matchFoods(v,12):base())};
    document.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{q=+b.dataset.pq;draw()});
    const ok=$('#pok');if(ok)ok.onclick=()=>{logFood({id:pick.id,n:pick.n,na:pick.na,s:pick.s,sa:pick.sa,k:pick.k,p:pick.p,cb:pick.cb,f:pick.f,q,ph:thumb},$('#pml').value);S.recent=[pick.id,...S.recent.filter(x=>x!==pick.id)].slice(0,12);save();closeSheet();toast(X('اتضاف','Added'));state.tab='day';render()};
    const pgi=$('#pgi');if(pgi)pgi.onclick=()=>{Promise.resolve(window.ACCT_LOGIN&&window.ACCT_LOGIN()).then(()=>draw()).catch(()=>draw())};
-   const pks=$('#pks');if(pks)pks.onclick=()=>{const v=$('#pk').value.trim();if(v.length<20){alert(X('المفتاح غلط','That does not look like a key'));return}localStorage.setItem(GK,v);localStorage.removeItem(GM);draw()};
-   const pkr=$('#pkr');if(pkr)pkr.onclick=()=>{localStorage.removeItem(GK);localStorage.removeItem(GM);draw()};
+   gkWire('pk',()=>setTimeout(draw,400));const pks=$('#pks');if(pks)pks.onclick=async()=>{const ok=await gkSave($('#pk').value,null,()=>setTimeout(draw,400));if(!ok&&!$('#gkst').textContent)alert(X('المفتاح غلط','That does not look like a key'))};
+   const pkr=$('#pkr');if(pkr)pkr.onclick=()=>{localStorage.removeItem(GK);localStorage.removeItem(GM);localStorage.removeItem(GML);draw()};
    const pai=$('#pai');if(pai)pai.onclick=async()=>{const box=$('#par');box.innerHTML=`<div class="small">${X('بقدّر...','Estimating...')}</div>`;
     try{const it=await geminiEstimate(big);if(!it.length){box.innerHTML=`<div class="msg warn">${X('ما لقيتش أكل في الصورة.','No food found in the photo.')}</div>`;return}
      box.innerHTML=it.map((i,n)=>`<div class="vrow"><input type="checkbox" data-ac="${n}" checked style="width:auto;flex:none"><div class="n">${esc(X(i.name_ar||i.name_en,i.name_en||i.name_ar))}<small>~${nu(Math.round(i.grams||0))} ${X('جم','g')} · ${nu(Math.round(i.kcal))} ${X('سعرة','kcal')} · ${fmt(+i.protein||0)}P ${fmt(+i.carbs||0)}C ${fmt(+i.fat||0)}F</small></div></div>`).join('')+`<div class="small">${X('تقدير الذكاء الاصطناعي، ممكن يغلط. عدّل بعد الإضافة لو عارف.','AI estimate, may be wrong.')}</div><button class="btn" id="aok" style="margin-top:8px">${X('أضف المحدد','Add selected')}</button>`;
      $('#aok').onclick=()=>{box.querySelectorAll('[data-ac]').forEach(c=>{if(!c.checked)return;const i=it[+c.dataset.ac];logFood({n:(i.name_ar||i.name_en)+(AR?' (تقدير ذكاء اصطناعي)':''),na:i.name_ar,s:Math.round(i.grams||0)+' g',k:Math.round(i.kcal),p:Math.round((+i.protein||0)*10)/10,cb:Math.round((+i.carbs||0)*10)/10,f:Math.round((+i.fat||0)*10)/10,q:1,ph:thumb},state.meal)});closeSheet();toast(X('اتضاف','Added'));state.tab='day';render()}}
     catch(e){box.innerHTML=`<div class="msg bad">${navigator.onLine===false?X('محتاج إنترنت.','Needs internet.'):X('فشل التقدير: ','Estimate failed: ')+esc(gerr(e))}</div>`}}};
   $('#pb').onclick=()=>$('#pf').click();$('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{big=await shrink(f,768,.75);thumb=await shrink(f,96,.55);$('#pb').textContent=X('صورة تانية','Another photo');draw()}catch(er){alert(X('الصورة دي مش شغّالة','Could not read that image'))}}})}
+/* Tap the Goal number on Today: small editor. The goal is a saved value; it never recomputes by itself. "Back to suggested" applies the Mifflin suggestion once. */
+window.GOAL_EDIT=function(){
+ const sug=(typeof suggest==='function'&&S.profile)?suggest(S.profile):null;
+ sheet(`<div class="card"><b>🎯 ${X('هدف السعرات اليومي','Daily calorie goal')}</b>
+ <p class="small">${X('الهدف بيتخزن زي ما بتظبطه ومش بيتحسب لوحده، حتى لو وزنك اتغيّر.','The goal stays as you set it and does not recompute by itself, even if your weight changes.')}</p>
+ <label class="f" for="gedk">${X('سعرة في اليوم','kcal per day')}</label><input id="gedk" type="number" inputmode="numeric" value="${S.goal||''}" placeholder="${X('مثال: ١٨٠٠','e.g. 1800')}">
+ ${sug?`<p class="small">${X('المقترح من بياناتك دلوقتي: ','Suggested from your profile now: ')}<b>${nu(sug.goal)}</b> ${X('سعرة','kcal')}</p>`:`<p class="small">${X('كمّل السن والطول والوزن في حسابي عشان يظهر هدف مقترح.','Fill in age, height and weight in Profile to get a suggested goal.')}</p>`}
+ <div class="row"><button class="btn" id="geds">${X('احفظ','Save')}</button>${sug?`<button class="btn ghost" id="geda">${X('ارجع للمقترح','Back to suggested')}</button>`:''}<button class="x" data-close>${X('قفل','Close')}</button></div>
+ <div id="gedr" aria-live="polite"></div></div>`,sh=>{
+  const k=sh.querySelector('#gedk'),r=sh.querySelector('#gedr');
+  sh.querySelector('#geds').onclick=()=>{const v=Math.round(+k.value||0);if(!(v>=0&&v<=5000)){r.innerHTML=`<div class="msg bad">${esc(X('السعرات من ٠ لـ ٥٠٠٠','Calories 0 to 5000'))}</div>`;return}S.goal=v;save();$('#sheet').hidden=true;render();toast(X('اتحفظ الهدف','Goal saved'))};
+  const a=sh.querySelector('#geda');if(a)a.onclick=()=>{S.goal=sug.goal;save();$('#sheet').hidden=true;render();toast(X('رجعنا للهدف المقترح','Back to the suggested goal'))};
+ })}
