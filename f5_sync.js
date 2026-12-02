@@ -1,5 +1,5 @@
 /* Google sign-in + cross-device sync (Firebase Spark). Offline-first: the app never needs it. SDK loads only after the user taps sign in or when already signed in. The Gemini key (saraty.gk) is never read or synced. */
-window.BUILD='v79 · 1.9.8';
+window.BUILD='v80 · 1.9.9';
 (window.INIT=window.INIT||[]).push(function(){
 const FB={apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39a17.firebaseapp.com',projectId:'saraty-39a17',appId:'1:175322509775:web:f38c2e4479747e9e7da2ba',messagingSenderId:'175322509775'};
 const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/',MK='saraty.sync',MAXB=800000;
@@ -42,8 +42,12 @@ async function sync(first){if(!user||busy||!navigator.onLine||M.delp)return;busy
 let lbusy=false;
 document.addEventListener('pointerdown',e=>{try{if(!sdk&&e.target&&e.target.closest&&e.target.closest('#li,#wl-g,#pgi'))load().catch(()=>{})}catch(x){}},true);
 window.SIGNIN_PRELOAD=()=>{if(navigator.onLine===false)return;load().catch(()=>{})};
+window.SIGNIN_CRED=async function(it,at){try{await load();const cr=sdk.au.GoogleAuthProvider.credential(it||null,at||null);await sdk.au.signInWithCredential(sdk.auth,cr);lbusy=false;msg='';err=''}catch(e){lbusy=false;msg='';ecode=String((e&&e.code)||e).slice(0,40);err=X('تسجيل الدخول ما تمش: ','Sign-in failed: ')+ecode}try{draw()}catch(e){}};
+window.SIGNIN_FAIL=function(){lbusy=false;msg='';err=X('تسجيل الدخول ما كملش. جرّب تاني أو كمّل كضيف.','Sign-in did not finish. Try again or continue as guest.');try{draw()}catch(e){}};
 function login(){if(lbusy)return;err='';msg=X('بفتح جوجل...','Opening Google...');lbusy=true;const ready=!!sdk;const bt=document.getElementById('li');if(bt)bt.disabled=true;try{draw()}catch(e){}
- const done=()=>{lbusy=false;msg='';draw()};
+ const tmo=setTimeout(()=>{if(lbusy)window.SIGNIN_FAIL()},90000);
+ const done=()=>{clearTimeout(tmo);lbusy=false;msg='';draw()};
+ try{if(window.NATIVE_ON&&window.NATIVE_ON()){window.NATIVE_SIGNIN_OPEN&&window.NATIVE_SIGNIN_OPEN();return}}catch(e){}
  const prov=()=>{const g=new sdk.au.GoogleAuthProvider();try{g.setCustomParameters({prompt:'select_account',hl:X('ar','en')})}catch(e){}return g};
  const bad=e=>{ecode=String((e&&e.code)||(e&&e.message)||e).slice(0,40);err=(e&&e.code)?X('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String(e.code).slice(0,60):X('مقدرتش أحمّل تسجيل جوجل. اتأكد من الإنترنت وجرّب تاني.','Could not load Google sign-in. Check your internet and try again.');done()};
  const blocked=()=>{ecode='popup-blocked';err=X('المتصفح منع نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة للموقع ودوس "سجّل بجوجل" تاني، أو كمّل كضيف من غير حساب.','The browser blocked the sign-in window. Allow pop-ups for this site and tap Sign in with Google again, or continue as guest without an account.');done()};
