@@ -111,7 +111,7 @@ function wCard(){const pj=projection();let msg='';
  return `<div class="card"><b>🎯 ${X('هدف الوزن','Weight goal')}</b><div class="row" style="margin-top:8px"><input id="wgt" type="number" step="0.1" inputmode="decimal" placeholder="${X('الوزن المستهدف (كجم)','Target weight (kg)')}" value="${S.wg?S.wg.t:''}"><button class="btn sm" id="wgs">${X('احفظ','Save')}</button></div>${msg?`<div class="msg" style="margin-top:10px">${msg}</div>`:''}${S.wg?`<button class="btn red sm" id="wgc" style="margin-top:6px">${X('امسح الهدف','Remove goal')}</button>`:''}<div class="small" style="margin-top:6px">${X('التاريخ تقدير مش ضمان. الوزن بيتغير بالتعب والمية والملح.','The date is an estimate, not a promise. Weight moves with water, salt and sleep.')}</div></div>`}
 function bindW(){const s=$('#wgs');if(!s)return;s.onclick=()=>{const v=parseFloat($('#wgt').value);if(!(v>=10&&v<=400)){alert(X('اكتب وزن مستهدف صحيح بالكيلو','Enter a valid target weight in kg'));return}S.wg={t:Math.round(v*10)/10};save();vWeight()};const c=$('#wgc');if(c)c.onclick=()=>{S.wg=null;save();vWeight()}}
 /* ---------- 13. backup and restore ---------- */
-const EXTRA=['ram','nudge','diet','wid','steps','mood','hm','flex','fast','chal','ask'];
+const EXTRA=['ram','nudge','diet','wid','steps','mood','hm','flex','fast','chal','ask','reports'];
 const KNOWN=['goal','profile','log','weights','recent','custom','fav','plan','checked','water','wcup','badges','rem','wg','lastBackup','plans'];
 function backupObj(){S.lastBackup=Date.now();save();return{app:'saraty',v:2,exported:new Date().toISOString(),data:S}}
 function bdate(){return dkey(new Date())}
