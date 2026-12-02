@@ -22,9 +22,9 @@ function matchFoods(q,n){const qw=wordsOf(q).map(stripAl).filter(Boolean);if(!qw
 const WSTART=()=>{const all=new Set();foodIndex().forEach(e=>e.nw.concat(e.aw).forEach(w=>all.add(w)));const s=new Set();all.forEach(w=>{if(w.startsWith('و')&&!all.has(w.slice(1)))s.add(w)});return s};
 function parseSpeech(text){const ws=WSTART();let t=normAr(text).replace(/[،,؛;+\n]/g,' | ').replace(/\s+/g,' ');const toks=[];
  let prev='';t.split(' ').forEach(w=>{if(!w)return;if(w===prev)return;prev=w;if(w==='|'||w==='و'||w==='and'||w==='plus'||w==='with'||w==='then'||w==='مع'||w==='وبعدين'||w==='بعد'){toks.push('|');return}
-  if(AR&&/^و\d/.test(w)){toks.push('|');toks.push(w.slice(1));return}
+  if(/^و\d/.test(w)){toks.push('|');toks.push(w.slice(1));return}
   if(PLUR[w]){toks.push(PLUR[w]);return}
-  if(AR&&w.length>=3&&w[0]==='و'&&!ws.has(w)&&!NUMWf()[w]&&!DUAL[w]){toks.push('|');toks.push(w.slice(1));return}toks.push(w)});
+  if(w.length>=3&&w[0]==='و'&&!ws.has(w)&&!NUMWf()[w]&&!DUAL[w]){toks.push('|');toks.push(w.slice(1));return}toks.push(w)});
  const chunks=[[]];toks.forEach(w=>{if(w==='|')chunks.push([]);else chunks[chunks.length-1].push(w)});const res=[];
  chunks.forEach(c=>{if(!c.length)return;let q=1,got=false;const rest=[];c.forEach(w=>{if(/^\d+(\.\d+)?$/.test(w)&&!got){q=parseFloat(w);got=true}else if(w in DUAL){q=2;got=true;if(DUAL[w])rest.push(DUAL[w])}else if(NUMWf()[w]!==undefined&&!got&&c.length>1){q=NUMWf()[w];got=true}else if(UNITSf().has(w)){}else rest.push(w)});
   q=Math.min(20,Math.max(.5,Math.round(q*2)/2));const query=rest.join(' ');if(!query)return;res.push({raw:c.join(' '),q,m:matchFoods(query,4)})});return res}
