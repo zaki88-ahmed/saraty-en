@@ -1,5 +1,5 @@
 /* Google sign-in + cross-device sync (Firebase Spark). Offline-first: the app never needs it. SDK loads only after the user taps sign in or when already signed in. The Gemini key (saraty.gk) is never read or synced. */
-window.BUILD='v90 · 1.9.19';
+window.BUILD='v91 · 1.9.20';
 (window.INIT=window.INIT||[]).push(function(){
 const FB={apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39a17.firebaseapp.com',projectId:'saraty-39a17',appId:'1:175322509775:web:f38c2e4479747e9e7da2ba',messagingSenderId:'175322509775'};
 const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/',MK='saraty.sync',MAXB=800000;
@@ -16,7 +16,8 @@ async function load0(){if(sdk)return sdk;const [a,au,fs]=await Promise.all([impo
  const app=a.initializeApp(FB);const auth=au.getAuth(app);let db;try{db=fs.initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}catch(e){db=fs.getFirestore(app)}sdk={a,au,fs,app,auth,db};
  au.onAuthStateChanged(auth,u=>{user=u;if(u&&window.WELCOME_HIDE)window.WELCOME_HIDE();if(u){if(M.uid!==u.uid){M={uid:u.uid,email:u.email||''}}M.pend=0;wr(M);draw();sync(true);ident()}else{draw()}});if(M.pend){try{au.getRedirectResult(auth).then(r=>{if(!r&&!auth.currentUser){M.pend=0;wr(M);draw()}}).catch(e=>{M.pend=0;wr(M);err=X('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String((e&&e.code)||e).slice(0,60);draw()})}catch(e){}}return sdk}
 const ref=()=>sdk.fs.doc(sdk.db,'users',user.uid);
-async function ident(){if(!user||!navigator.onLine||M.delp)return;const si=Date.parse(user.metadata&&user.metadata.lastSignInTime)||Date.now();const em=user.email||'',nm=String(user.displayName||'').slice(0,80);if(M.em===em&&M.nm===nm&&M.si===si)return;try{await TO(sdk.fs.setDoc(ref(),{em,nm,si},{merge:true}),20000);M.em=em;M.nm=nm;M.si=si;wr(M)}catch(e){}}
+async function ident(){if(!user||!navigator.onLine||M.delp)return;const si=Date.parse(user.metadata&&user.metadata.lastSignInTime)||Date.now();const em=user.email||'',nm=String(user.displayName||'').slice(0,80);if(window.__idd===user.uid&&M.em===em&&M.nm===nm&&M.si===si)return;try{await TO(sdk.fs.setDoc(ref(),{em,nm,si},{merge:true}),20000);M.em=em;M.nm=nm;M.si=si;window.__idd=user.uid;wr(M)}catch(e){}}
+function idf(){return user?{em:user.email||'',nm:String(user.displayName||'').slice(0,80),si:Date.parse(user.metadata&&user.metadata.lastSignInTime)||Date.now()}:{}}
 const strip=()=>JSON.stringify(S);
 const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 async function sync(first){if(!user||busy||!navigator.onLine||M.delp)return;busy=true;err='';draw();let snapT=0;
@@ -33,7 +34,7 @@ async function sync(first){if(!user||busy||!navigator.onLine||M.delp)return;busy
   const hasLocal=Object.keys(S.log||{}).length||(S.weights||[]).length||S.goal||S.profile;
   if(!cd||M.dirty>(M.synced||0)||did==='merged'||(first&&!M.synced&&hasLocal)){
    snapT=Date.now();const body=strip();if(body.length>MAXB){throw new Error(X('البيانات كبرت عن حد المزامنة.','Your data is too large to sync.'))}
-   const now=Date.now();await TO(sdk.fs.setDoc(ref(),{d:body,u:now,ver:1,n:body.length}),25000);M.cloudU=now;did=did||'pushed'}
+   const now=Date.now();await TO(sdk.fs.setDoc(ref(),{d:body,u:now,ver:1,n:body.length,...idf()},{merge:true}),25000);M.cloudU=now;did=did||'pushed'}
   else M.cloudU=cu||M.cloudU;
   ecode='';M.synced=snapT||Date.now();const late=snapT&&M.dirty>snapT;if(!late)M.dirty=0;M.last=Date.now();wr(M);if(late)sched();
   ident();if(did==='pulled'||did==='merged'){const y=scrollY;document.body.classList.add('noanim');render();scrollTo(0,y);setTimeout(()=>document.body.classList.remove('noanim'),600)}
