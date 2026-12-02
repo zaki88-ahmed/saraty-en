@@ -26,7 +26,7 @@ label.f{display:block;margin:10px 0 4px;color:var(--m);font-size:14px}
 .res .n{flex:1}.res small{display:block;color:var(--m)}.res b{white-space:nowrap}
 #sheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end}#sheet[hidden]{display:none}
 #sheet .in{background:var(--c);width:100%;max-width:560px;margin:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
-.q{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0}.q b{font-size:26px;min-width:60px;text-align:center}
+.q{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0}.q b{font-size:26px;min-width:60px;text-align:center}.pop{animation:qp .22s ease}@keyframes qp{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
 .mm{display:flex;justify-content:space-around;text-align:center;margin:10px 0}.mm b{display:block}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav button{flex:1;padding:8px 0 7px;border:0;background:none;color:var(--m);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -129,7 +129,7 @@ main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-30px;font-style:normal;font-size:24px;animation:cfFall 1.9s cubic-bezier(.3,.6,.4,1) forwards}
 @keyframes cfFall{to{transform:translateY(105vh) rotate(var(--r));opacity:.2}}
-@media(prefers-reduced-motion:reduce){main>*,.ring circle:nth-child(2),.ring.pulse,.it.flash,#sheet,#sheet .in,.confetti i{animation:none!important}.card,.btn,.chip,.icon,.hubi,nav button svg,.bar i,.hbar i{transition:none!important}.confetti{display:none}}
+@media(prefers-reduced-motion:reduce){main>*,.ring circle:nth-child(2),.ring.pulse,.it.flash,.pop,#sheet,#sheet .in,.confetti i{animation:none!important}.card,.btn,.chip,.icon,.hubi,nav button svg,.bar i,.hbar i{transition:none!important}.confetti{display:none}}
 .card:has(.sum){background:linear-gradient(160deg,var(--c) 35%,#dff7f1);box-shadow:0 2px 4px rgba(16,35,31,.05),0 18px 40px -16px rgba(15,118,110,.35)}
 .card:has(.sum) .big{background:var(--gr);-webkit-background-clip:text;background-clip:text;color:transparent}
 .meal .icon{background:var(--gr);color:#fff;border:0;box-shadow:0 4px 10px -4px rgba(15,118,110,.6)}
