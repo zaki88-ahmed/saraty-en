@@ -1,5 +1,5 @@
 /* Google sign-in + cross-device sync (Firebase Spark). Offline-first: the app never needs it. SDK loads only after the user taps sign in or when already signed in. The Gemini key (saraty.gk) is never read or synced. */
-window.BUILD='v75 · 1.9.4';
+window.BUILD='v76 · 1.9.5';
 (window.INIT=window.INIT||[]).push(function(){
 const FB={apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39a17.firebaseapp.com',projectId:'saraty-39a17',appId:'1:175322509775:web:f38c2e4479747e9e7da2ba',messagingSenderId:'175322509775'};
 const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/',MK='saraty.sync',MAXB=800000;
@@ -35,7 +35,7 @@ async function sync(first){if(!user||busy||!navigator.onLine||M.delp)return;busy
    const now=Date.now();await TO(sdk.fs.setDoc(ref(),{d:body,u:now,ver:1,n:body.length}),25000);M.cloudU=now;did=did||'pushed'}
   else M.cloudU=cu||M.cloudU;
   ecode='';M.synced=snapT||Date.now();const late=snapT&&M.dirty>snapT;if(!late)M.dirty=0;M.last=Date.now();wr(M);if(late)sched();
-  if(did==='pulled'||did==='merged'){render()}
+  if(did==='pulled'||did==='merged'){const y=scrollY;document.body.classList.add('noanim');render();scrollTo(0,y);setTimeout(()=>document.body.classList.remove('noanim'),600)}
   {const nd=cd?Object.keys(cd.c.log||{}).length:0;const info=cd?X(' النسخة السحابية: ',' Cloud copy: ')+nd+X(' يوم، ',' days, ')+((cd.c.custom||[]).length)+X(' أكلة من عندك',' own foods'):'';msg=(did==='pulled'?X('جبت بيانات من السحابة.','Loaded data from the cloud.'):did==='merged'?X('دمجت بياناتك مع السحابة.','Merged with the cloud copy.'):did==='pushed'?X('رفعت بياناتك للسحابة.','Uploaded your data to the cloud.'):X('محدّث.','Up to date.'))+info}
  }catch(e){ecode=String((e&&e.code)||(e&&e.message)||e).slice(0,40);err=(e&&e.code==='permission-denied')?X('مفيش صلاحية. سجّل خروج وادخل تاني.','Permission denied. Sign out and in again.'):(navigator.onLine?X('المزامنة فشلت: ','Sync failed: ')+String((e&&e.message)||e).slice(0,80):X('مفيش إنترنت. هتتزامن لما يرجع.','Offline. It will sync when you are back online.'))}
  busy=false;if(err&&navigator.onLine&&user){clearTimeout(timer);timer=setTimeout(()=>{sync(false)},60000)}draw()}
