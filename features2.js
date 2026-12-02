@@ -104,6 +104,7 @@ function gkWire(inputId,done){const p=document.getElementById('gkpaste');if(!p)r
 window.gkSave=gkSave;window.gkWire=gkWire;
 function gerr(e){const m=String((e&&e.message)||e||'');
  if(e&&e.kind){const d=e.detail?' ['+e.detail.slice(0,90)+']':'';
+  if(e.kind==='timeout')return X('جوجل ما ردّتش في الوقت. جرّب تاني.','Google did not answer in time. Try again.')+d;
   if(e.kind==='key')return X('جوجل مرفضتش الكود. انسخه تاني من AI Studio والصقه.','Google did not accept your code. Copy it again from AI Studio and paste it.')+d;
   if(e.kind==='quota')return X('وصلت للحد المجاني من جوجل (يومي أو في الدقيقة). جرّب بعد شوية أو بكرة.','You reached Google\'s free limit (daily or per minute). Try in a little while or tomorrow.')+d;
   if(e.kind==='busy')return X('سيرفرات جوجل مزدحمة دلوقتي. جرّبنا '+(e.tried||1)+' محاولة. جرّب تاني بعد دقيقة.','Google\'s AI servers are overloaded right now. We tried '+(e.tried||1)+' times. Try again in a minute.')+d;
@@ -115,11 +116,13 @@ function gerr(e){const m=String((e&&e.message)||e||'');
  if(/overload|unavailable|high demand|try again|50\d|internal|bad gateway|timeout/i.test(m))return X('خدمة Gemini مشغولة دلوقتي. جرّب تاني بعد شوية.','Gemini is busy right now. Try again shortly.');
  if(/json|unexpected|syntax|empty|no model/i.test(m))return X('جاوبت بحاجة مش مفهومة. جرّب تاني.','Gemini sent an answer the app could not read. Try again.');
  return X('حصلت مشكلة. جرّب تاني.','Something went wrong. Try again.')}
+window.GEM_FT=window.GEM_FT||function(url,opt,ms){const ac=new AbortController();const ext=window.GEM_SIGNAL;let to=false;const tm=setTimeout(()=>{to=true;try{ac.abort()}catch(e){}},ms);if(ext){if(ext.aborted)ac.abort();else ext.addEventListener('abort',()=>{try{ac.abort()}catch(e){}})}
+ return fetch(url,Object.assign({},opt,{signal:ac.signal})).then(r=>{clearTimeout(tm);return r},e=>{clearTimeout(tm);if(to){const x=new Error('timeout');x.gemTimeout=true;throw x}throw e})};
 const GML='saraty.gml';
 function gErr(kind,det,msg){const e=new Error(msg||kind);e.kind=kind;e.detail=det||'';return e}
 async function gModels(key,force){let c=null;try{c=JSON.parse(localStorage.getItem(GML)||'null')}catch(e){}
  if(!force&&c&&c.l&&c.l.length&&Date.now()-c.t<864e5)return c.l;
- let r;try{r=await fetch(GKB+'models',{headers:{'x-goog-api-key':key}})}catch(e){throw gErr('net','',String(e&&e.message||e))}
+ let r;try{r=await window.GEM_FT(GKB+'models',{headers:{'x-goog-api-key':key}},10000)}catch(e){if(e&&e.gemTimeout)throw gErr('timeout','model list: no answer in 10 s');throw gErr('net','','model list: '+String(e&&e.message||e))}
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw gErr(r.status===400||r.status===401||r.status===403?'key':r.status===429?'quota':'busy','HTTP '+r.status+((j.error&&j.error.message)?': '+String(j.error.message).slice(0,100):''));
  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,'')).filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n));
@@ -131,7 +134,7 @@ async function gemCall(key,body){
  let list=await gModels(key),last=null,tried=0;
  for(const m of list){
   for(let a=0;a<=window.GEM_BACKOFF.length;a++){
-   tried++;let r;try{r=await fetch(GKB+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:window.GEM_SIGNAL||undefined})}catch(e){if(window.GEM_SIGNAL&&window.GEM_SIGNAL.aborted)throw e;last=gErr('net','',String(e&&e.message||e));break}
+   tried++;let r;try{r=await window.GEM_FT(GKB+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)},13000)}catch(e){if(window.GEM_SIGNAL&&window.GEM_SIGNAL.aborted)throw e;if(e&&e.gemTimeout){last=gErr('timeout','no answer in 13 s from '+m);break}last=gErr('net','',m+': '+String(e&&e.message||e));break}
    const j=await r.json().catch(()=>({}));
    if(r.ok){const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts.map(p=>p.text||'').join('');if(t)return t;last=gErr('other','empty answer from '+m);break}
    const det='HTTP '+r.status+' ('+m+')'+((j.error&&j.error.message)?': '+String(j.error.message).slice(0,100):'');
