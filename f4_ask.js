@@ -1,5 +1,5 @@
 'use strict';
-/* Saraty f4: "Ask Saraty" assistant. OFF by default. Uses the user's own Gemini key (the same one as the photo estimate). Only when he taps send, the question
+/* Saraty f4: "Ask AI" assistant. OFF by default. Uses the user's own Gemini key (the same one as the photo estimate). Only when he taps send, the question
    plus a short summary of his goal and recent log is sent to Google's Gemini API. Nothing goes to the developer. */
 (function(){
 function AS(){S.ask=Object.assign({on:false,ok:false},S.ask||{});return S.ask}
@@ -20,7 +20,7 @@ async function ask(q){const key=localStorage.getItem(GK);if(!key)throw new Error
  const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');if(!t)throw new Error('empty');return t}
 const SUG=()=>[X('أكلت إيه النهارده؟','What did I eat today?'),X('أنهي عشا مناسب دلوقتي؟','What\'s a good dinner now?'),X('أنا ماشي إزاي الأسبوع ده؟','How am I doing this week?')];
 function view(){const host=$('#sub')||$('#app'),a=AS(),key=!!localStorage.getItem(GK);
- let h=`<h1>🤖 ${X('اسأل سعراتي','Ask Saraty')}</h1><p class="sub">${X('بيجاوب من سجلك وأهدافك','Answers from your own log and goals')}</p>`;
+ let h=`<h1>🤖 ${X('اسأل AI','Ask AI')}</h1><p class="sub">${X('بيجاوب من سجلك وأهدافك','Answers from your own log and goals')}</p>${(!key||!a.on||!a.ok)?`<div class="msg warn">${X('مقفول لحد ما تضيف مفتاح Gemini المجاني بتاعك وتوافق. من غيره مفيش إجابات. إجابات الذكاء الاصطناعي تقريبية ومش نصيحة طبية.','Off until you add your own free Gemini key and agree. Without a key there are no answers. AI answers are approximate and not medical advice.')}</div>`:''}`;
  if(!a.on||!key||!a.ok){
   h+=`<div class="card"><b>${X('اختياري وبيشتغل بمفتاحك أنت','Optional, and it uses your own key')}</b><p class="small">${X('لما تدوس إرسال، سؤالك مع ملخص صغير من هدفك وأكلك (النهارده وآخر ٧ أيام) بيتبعت لـ Google Gemini باستخدام مفتاحك المجاني. مفيش حاجة بتروح للمطوّر. المفتاح بيتخزن على موبايلك بس.','When you tap send, your question plus a short summary of your goal and food log (today and the last 7 days) is sent to Google\'s Gemini API using your own free key. Nothing goes to the developer. The key stays on your device.')}</p>
   ${key?'':`<input id="ak" placeholder="${X('الصق مفتاح Gemini هنا','Paste your Gemini key')}" autocomplete="off"><p class="small">${X('مفتاح مجاني من Google AI Studio، من غير بطاقة. (نفس مفتاح تقدير الصورة)','Free key from Google AI Studio, no card. (Same key as the photo estimate.)')}</p>`}
@@ -43,6 +43,9 @@ function view(){const host=$('#sub')||$('#app'),a=AS(),key=!!localStorage.getIte
  document.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>send(SUG()[+b.dataset.as]));
  const mic=$('#amic');if(mic)mic.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();r.lang=AR?'ar-EG':'en-US';r.interimResults=false;r.onresult=e=>{const t=e.results[0][0].transcript;$('#aq').value=t;send(t)};r.onerror=()=>toast(X('الميكروفون مش شغّال','Voice input did not work'));try{r.start();toast(X('اتكلم…','Listening…'))}catch(e){}}}
 window.SUBV=window.SUBV||{};window.SUBV.ask=view;
-window.HUBX=window.HUBX||[];window.HUBX.push(['ask','🤖',['اسأل سعراتي','Ask Saraty'],['مساعد من سجلك (اختياري)','Assistant from your log (optional)']]);
+window.HUBX=window.HUBX||[];window.HUBX.push(['ask','🤖',['اسأل AI','Ask AI'],['مساعد من سجلك (اختياري)','Assistant from your log (optional)']]);
 window.askTest={ctx};
+(window.INIT=window.INIT||[]).push(function(){const r=window.render;if(typeof r!=='function')return;
+ window.render=function(){const out=r.apply(this,arguments);try{if(state.tab==='day'&&!document.getElementById('askai')){const dn=document.querySelector('#app .dn');if(dn){const b=document.createElement('button');b.id='askai';b.className='askai';b.type='button';b.innerHTML='<span aria-hidden="true">🤖</span><b>'+X('اسأل AI','Ask AI')+'</b><small>'+X('اسأل عن أكلك وأهدافك','Ask about your food and goals')+'</small>';b.onclick=()=>{state.tab='more';state.sub='ask';render()};dn.insertAdjacentElement('afterend',b)}}}catch(e){}return out};
+ try{if(state.tab==='day')render()}catch(e){}});
 })();
