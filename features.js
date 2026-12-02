@@ -29,7 +29,7 @@ function bindWater(){const m=$('#wtm'),p=$('#wtp');if(!m)return;m.onclick=()=>wt
 /* ---------- 5. streaks and badges ---------- */
 function onGoal(d){const g=S.goal;if(!g||!isLogged(d))return false;const k=totals(d).k;return S.profile&&S.profile.goal==='gain'?k>=g*.95:(k>=g*.6&&k<=g*1.05)}
 const waterOk=d=>(S.water[d]||0)>=S.wcup;
-function streak(fn){let d=today(),n=0;if(!fn(d))d=addDays(d,-1);while(fn(d)&&n<4000){n++;d=addDays(d,-1)}return n}
+function streak(fn){let d=today(),n=0;const sf=S.streakFrom||'';if(!fn(d))d=addDays(d,-1);while(fn(d)&&n<4000&&(!sf||d>=sf)){n++;d=addDays(d,-1)}return n}
 function bestStreak(fn){const ks=Object.keys(S.log).filter(fn).sort();let b=0,c=0,p=null;ks.forEach(k=>{c=p&&addDays(p,1)===k?c+1:1;p=k;if(c>b)b=c});return b}
 function stats(){const days=Object.keys(S.log).filter(isLogged);const items=days.reduce((a,d)=>a+S.log[d].length,0);const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);
  return{days:days.length,items,ls:streak(isLogged),lb:bestStreak(isLogged),gs:streak(onGoal),gb:bestStreak(onGoal),ws:streak(waterOk),wd:Object.keys(S.water).filter(d=>waterOk(d)).length,
