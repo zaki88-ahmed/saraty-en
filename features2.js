@@ -81,25 +81,39 @@ function barcodeSheet(){let stream=null,stop=false,timer=null,stopEan=null;const
 /* ---- 1. photo ---- */
 const GK='saraty.gk',GM='saraty.gm';
 function shrink(file,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};im.onerror=no;im.src=u})}
-function gkGuide(){return `<div class="card gkg"><b>${X('خلّي الذكاء الاصطناعي يشتغل (مجاني)','Turn on free AI')}</b><ol class="small" style="margin:6px 0;padding-inline-start:20px"><li>${X('دوس "هات الوصول المجاني" وسجّل بحساب جوجل.','Tap "Get free access" and sign in with Google.')}</li><li>${X('دوس Create API key. ده الكود بتاعك.','Tap Create API key. That is your access code.')}</li><li>${X('ارجع هنا ودوس "الصق الكود".','Come back here and tap "Paste my code".')}</li></ol><a class="btn" id="gkopen" style="display:block;text-align:center;box-sizing:border-box;margin-top:8px;text-decoration:none;font-size:17px;padding:15px 16px" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">${X('هات الوصول المجاني','Get free access')}</a><button class="btn ghost" id="gkpaste" style="margin-top:8px">${X('الصق الكود','Paste my code')}</button><div id="gkst" class="small" role="status" style="margin-top:6px"></div><p class="small">${X('مجاني ومن غير بطاقة. الكود بتاعك أنت ومش بنشوفه، وبيتبعت لجوجل بس لما تستخدم الذكاء الاصطناعي.','Free, no card needed. The code is yours; we never see it and it is sent only to Google when you use the AI.')}</p></div>`}
+function gkGuide(){const step=(n,t)=>`<div class="gks"><span class="gkn">${n}</span><div>${t}</div></div>`;
+ return `<div class="card gkg"><b style="font-size:17px">${X('هات مفتاحك المجاني','Get your free key')}</b>
+<p class="small" style="margin:6px 0 10px">${X('الذكاء الاصطناعي محتاج مفتاح مجاني من جوجل. بياخد حوالي دقيقتين، وبتعمله مرة واحدة.','AI needs a free key from Google. It takes about 2 minutes and you only do it once.')}</p>
+${step(1,X('دوس الزرار اللي تحت. هيفتح موقع Google AI Studio في المتصفح. سجّل دخول بحساب جوجل بتاعك.','Tap the button below. Google AI Studio opens in your browser. Sign in with your Google account.'))}
+${step(2,X('دوس <b>Create API key</b> واختار أي مشروع (أو اعمل واحد جديد). بعدها دوس أيقونة النسخ جنب المفتاح.','Tap <b>Create API key</b> and pick any project (or make a new one). Then tap the copy icon next to your key.'))}
+${step(3,X('ارجع للتطبيق ودوس <b>الصق المفتاح</b>. هنجرّبه بسؤال صغير ونحفظه على موبايلك.','Come back to this app and tap <b>Paste my key</b>. We test it with one tiny question and save it on this phone.'))}
+<a class="btn" id="gkopen" style="display:block;text-align:center;box-sizing:border-box;margin-top:10px;text-decoration:none;font-size:17px;padding:15px 16px" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">${X('افتح جوجل وهات المفتاح','Open Google to get my key')}</a>
+<button class="btn ghost" id="gkpaste" style="margin-top:8px">${X('الصق المفتاح','Paste my key')}</button>
+<div id="gkst" class="small" role="status" style="margin-top:8px;font-weight:600"></div>
+<p class="small" style="margin-top:10px"><b>${X('مجاني:','Free:')}</b> ${X('بيستخدم الخطة المجانية من جوجل، من غير بطاقة. ليها حدود يومية وممكن تبقى بطيئة أو مشغولة أحيانًا. وجوجل ممكن تستخدم اللي بتبعته لتحسين منتجاتها في الخطة المجانية.','It uses Google\'s free plan, no card needed. It has daily limits and can be slow or busy at times. On the free plan Google may use what you send to improve its products.')} <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">${X('شروط جوجل','Google\'s terms')}</a></p>
+<p class="small"><b>${X('خصوصي:','Private:')}</b> ${X('المفتاح بيفضل على موبايلك بس. مبنشوفوش ومبيتزامنش، وبيتبعت لجوجل بس لما تسأل.','Your key stays on this phone only. We never see it and it never syncs. It is sent to Google only when you ask a question.')}</p></div>`}
 const GKB='https://generativelanguage.googleapis.com/v1beta/';
 async function gkCheck(key){
- if(navigator.onLine===false)return{ok:false,m:X('اتصل بالإنترنت عشان نتأكد من الكود.','Connect to the internet so we can check the code.')};
+ if(navigator.onLine===false)return{ok:false,m:X('اتصل بالإنترنت عشان نتأكد من المفتاح.','Connect to the internet so we can check the key.')};
  try{const r=await fetch(GKB+'models',{headers:{'x-goog-api-key':key},signal:window.GEM_SIGNAL||undefined});
   if(r.ok||r.status===429)return{ok:true};
-  if(r.status===400||r.status===401||r.status===403)return{ok:false,m:X('الكود ده مش مقبول. انسخه تاني من جوجل والصقه.','That code was not accepted. Copy it again from Google and paste it.')};
+  if(r.status===400||r.status===401||r.status===403)return{ok:false,m:X('المفتاح ده مش مقبول. انسخه تاني من جوجل والصقه.','That key was not accepted. Copy it again from Google and paste it.')};
   return{ok:false,m:X('جوجل مشغولة دلوقتي. جرّب بعد شوية.','Google is busy right now. Try again shortly.')}}
  catch(e){return{ok:false,m:X('معرفتش أتواصل مع جوجل. اتأكد من الإنترنت وجرّب تاني.','Could not reach Google. Check your connection and try again.')}}}
 function gkClean(v){return String(v||'').trim().replace(/^["'`]+|["'`]+$/g,'').replace(/\s+/g,'')}
 async function gkSave(v,st,done){v=gkClean(v);const s=document.getElementById('gkst');const say=(m,bad)=>{if(s){s.textContent=m;s.style.color=bad?'var(--r)':''}};
- if(v.length<20||v.length>200){say(X('ده شكله مش كود صح. انسخ الكود كله من جوجل.','That does not look like a full code. Copy the whole code from Google.'),1);return false}
- say(X('بتأكد من الكود…','Checking the code…'));const c=await gkCheck(v);
+ if(v.length<20||v.length>200){say(X('ده شكله مش مفتاح صح. انسخ المفتاح كله من جوجل.','That does not look like a full key. Copy the whole key from Google.'),1);return false}
+ say(X('بتأكد من المفتاح…','Checking your key…'));const c=await gkCheck(v);
  if(!c.ok){say(c.m,1);return false}
- localStorage.setItem(GK,v);localStorage.removeItem(GM);localStorage.removeItem(GML);say(X('تمام، الكود شغّال.','Done, the code works.'));if(done)done();return true}
+ say(X('بجرّب المفتاح بسؤال صغير…','Testing your key with one tiny question…'));let note='';
+ try{await Promise.race([window.gemCall(v,{contents:[{parts:[{text:'Reply with the single word OK'}]}],generationConfig:{maxOutputTokens:16,temperature:0}},{fast:true,noThink:true,backoff:[],reqMs:12000}),new Promise((_,rj)=>setTimeout(()=>rj(gErr('timeout','test took over 15 s')),15000))])}
+ catch(e){if(e&&e.kind==='key'){say(X('جوجل رفضت المفتاح ده. انسخه تاني من AI Studio والصقه. ','Google did not accept this key. Copy it again from AI Studio and paste it. ')+(e.detail?'['+String(e.detail).slice(0,80)+']':''),1);return false}
+  note=e&&e.kind==='quota'?X(' (وصلت للحد المجاني دلوقتي، جرّب بعد شوية.)',' (The free limit is reached right now. Try again later.)'):X(' (جوجل بطيئة دلوقتي، جرّب بعد شوية.)',' (Google is slow right now. Try again shortly.)')}
+ localStorage.setItem(GK,v);localStorage.removeItem(GM);localStorage.removeItem(GML);say(X('تمام، المفتاح شغّال ومتحفوظ على موبايلك.','Done. Your key works and is saved on this phone.')+note);try{toast(X('المفتاح اتحفظ','Key saved'))}catch(e){}if(done)done();return true}
 function gkWire(inputId,done){const p=document.getElementById('gkpaste');if(!p)return;
  p.onclick=async()=>{const s=document.getElementById('gkst');let t='';
-  try{t=await navigator.clipboard.readText()}catch(e){if(s){s.style.color='';s.textContent=X('مقدرتش أقرا الكليبورد. اضغط مطوّل في الخانة تحت والصق الكود.','Could not read the clipboard. Press and hold the box below and paste the code.')}const i=document.getElementById(inputId);if(i)i.focus();return}
-  if(!gkClean(t)){if(s){s.style.color='';s.textContent=X('الكليبورد فاضي. انسخ الكود من جوجل الأول.','The clipboard is empty. Copy the code from Google first.')}return}
+  try{t=await navigator.clipboard.readText()}catch(e){if(s){s.style.color='';s.textContent=X('مقدرتش أقرا الكليبورد. اضغط مطوّل في الخانة تحت والصق المفتاح.','Could not read the clipboard. Press and hold the box below and paste the key.')}const i=document.getElementById(inputId);if(i)i.focus();return}
+  if(!gkClean(t)){if(s){s.style.color='';s.textContent=X('الكليبورد فاضي. انسخ المفتاح من جوجل الأول.','The clipboard is empty. Copy the key from Google first.')}return}
   const i=document.getElementById(inputId);if(i)i.value=gkClean(t);gkSave(t,null,done)}}
 window.gkSave=gkSave;window.gkWire=gkWire;
 function gerr(e){const m=String((e&&e.message)||e||'');
