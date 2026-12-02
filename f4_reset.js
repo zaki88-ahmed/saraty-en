@@ -17,7 +17,7 @@ function wrap(){const r=window.render;if(typeof r!=='function')return;
  window.render=function(){const out=r.apply(this,arguments);
   try{if(state.tab==='day'&&hasDay(state.date)){const a=document.getElementById('app');
     if(a&&!a.querySelector('#rstday')){const w=document.createElement('div');w.style.cssText='text-align:center;margin:14px 0 96px';
-     const b=document.createElement('button');b.id='rstday';b.className='btn ghost sm';b.textContent=L('صفّر اليوم','Reset today');b.onclick=reset;w.appendChild(b);a.appendChild(w)}}}catch(e){}
+     const b=document.createElement('button');b.id='rstday';b.className='btn red';b.style.cssText='width:100%;padding:14px;font-size:16px';b.textContent=L('🗑 صفّر اليوم: أكل + مية + خطة','🗑 Reset today: food + water + plan');b.onclick=reset;w.appendChild(b);a.appendChild(w)}}}catch(e){}
   return out}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wrap);else wrap();
 })();
