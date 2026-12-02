@@ -176,6 +176,6 @@ render();initExtras();
 if('serviceWorker'in navigator){
  let refreshing=false;const wasControlled=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wasControlled)window.__updPending=true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&window.__updPending&&!refreshing){refreshing=true;location.reload()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&window.__updPending&&!refreshing){try{if((window.ACCT_BUSY&&window.ACCT_BUSY())||document.getElementById('welcome'))return}catch(e){}refreshing=true;location.reload()}});
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 }
