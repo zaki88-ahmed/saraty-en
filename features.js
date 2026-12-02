@@ -20,7 +20,11 @@ const isLogged=d=>(S.log[d]||[]).length>0;
 function waterCard(){const c=S.water[state.date]||0,g=S.wcup;let dr='';for(let i=0;i<Math.max(g,c);i++)dr+=`<span class="dr ${i<c?'on':''}">💧</span>`;
  return `<div class="card"><div class="row"><b>💧 ${X('المية','Water')}</b><span><b>${nu(c)}</b><span class="small"> / ${nu(g)} ${X('كوباية','cups')}</span></span></div><div class="drops">${dr}</div>
  <div class="row" style="margin-top:8px"><button class="icon" id="wtm" aria-label="${X('نقّص','Less')}">−</button><span class="small">${nu(c*250)} ${X('مل','ml')} · ${X('الكوباية ٢٥٠ مل','a cup is 250 ml')}</span><button class="icon" id="wtp" aria-label="${X('زوّد','More')}">+</button></div></div>`}
-function wtSet(v){S.water[state.date]=v;save();const m=$('#wtm'),c=m&&m.closest('.card');if(!c){render();return}const y=scrollY,h=document.createElement('div');h.innerHTML=waterCard();c.replaceWith(h.firstElementChild);bindWater();scrollTo(0,y);const b=$('#wtp');if(b&&document.activeElement===document.body){}}
+function wtSet(v){S.water[state.date]=v;save();const m=$('#wtm'),c=m&&m.closest('.card');if(!c){render();return}
+ const g=S.wcup,n=Math.max(g,v),dr=c.querySelector('.drops');
+ if(dr){while(dr.children.length<n){const e=document.createElement('span');e.className='dr';e.textContent='\u{1F4A7}';dr.appendChild(e)}while(dr.children.length>n)dr.lastElementChild.remove();[...dr.children].forEach((e,i)=>e.classList.toggle('on',i<v))}
+ const cnt=c.querySelector('.row b:nth-of-type(2)');const bs=c.querySelectorAll('.row')[0].querySelectorAll('b');if(bs[1])bs[1].textContent=nu(v);
+ const ml=c.querySelectorAll('.row')[1].querySelector('.small');if(ml)ml.textContent=nu(v*250)+' '+X('مل','ml')+' \u00b7 '+X('الكوباية ٢٥٠ مل','a cup is 250 ml')}
 function bindWater(){const m=$('#wtm'),p=$('#wtp');if(!m)return;m.onclick=()=>wtSet(Math.max(0,(S.water[state.date]||0)-1));p.onclick=()=>wtSet(Math.min(30,(S.water[state.date]||0)+1))}
 /* ---------- 5. streaks and badges ---------- */
 function onGoal(d){const g=S.goal;if(!g||!isLogged(d))return false;const k=totals(d).k;return S.profile&&S.profile.goal==='gain'?k>=g*.95:(k>=g*.6&&k<=g*1.05)}
