@@ -1,7 +1,7 @@
 'use strict';
 /* Saraty features part 2: add-food tools (1 photo, 2 voice, 3 barcode). */
-function toolsRow(){return `<div class="tools"><button class="tool" id="t-ph"><span>📷</span>${X('صورة','Photo')}</button><button class="tool" id="t-vo"><span>🎤</span>${X('صوت','Voice')}</button><button class="tool" id="t-bc"><span><svg class="bci" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h3v14h-3zM15 5h1v14h-1zM18 5h1.5v14H18zM21 5h1v14h-1z"/></svg></span>${X('باركود','Barcode')}</button></div>`}
-function bindTools(){const a=$('#t-ph');if(!a)return;a.onclick=photoSheet;$('#t-vo').onclick=voiceSheet;$('#t-bc').onclick=barcodeSheet}
+function toolsRow(){return `<div class="tools"><button class="tool" id="t-vo"><span>🎤</span>${X('صوت','Voice')}</button><button class="tool" id="t-bc"><span><svg class="bci" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h3v14h-3zM15 5h1v14h-1zM18 5h1.5v14H18zM21 5h1v14h-1z"/></svg></span>${X('باركود','Barcode')}</button></div>`}
+function bindTools(){const a=$('#t-vo');if(!a)return;a.onclick=voiceSheet;$('#t-bc').onclick=barcodeSheet}
 /* ---- shared matcher ---- */
 function nums(){const m={};[['واحد',1],['واحده',1],['اتنين',2],['اثنين',2],['تنين',2],['تلاته',3],['تلات',3],['ثلاثه',3],['ثلاث',3],['سبعه',7],['سبع',7],['تمانيه',8],['تسعه',9],['عشره',10],['اربعه',4],['اربع',4],['خمسه',5],['خمس',5],['سته',6],['ست',6],['نص',.5],['نصف',.5],['ربع',.5],['one',1],['two',2],['three',3],['four',4],['five',5],['six',6],['seven',7],['eight',8],['nine',9],['ten',10],['half',.5]].forEach(([k,v])=>m[normAr(k)]=v);return m}
 let _NW=null;const NUMWf=()=>_NW||(_NW=nums());
