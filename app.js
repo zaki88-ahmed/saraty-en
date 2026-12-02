@@ -132,38 +132,22 @@ function planAdd(d,m,id,q){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<today()){alert(P
 function planItems(d){const o=[];if(d===today()){(S.log[d]||[]).forEach((x,i)=>o.push({m:x.m||'s',i,d,id:x.id,q:x.q}));return o}const p=S.plan[d]||{};MEALS.forEach(([m])=>(p[m]||[]).forEach((x,i)=>o.push({m,i,d,...x})));return o}
 function planMergeToday(){const d=today(),p=S.plan&&S.plan[d];if(!p||!Object.keys(p).length)return;MEALS.forEach(([m])=>(p[m]||[]).forEach(x=>{const f=byId(x.id);if(f)(S.log[d]=S.log[d]||[]).push({id:f.id,n:f.n,s:f.s,k:f.k,p:f.p,cb:f.cb,f:f.f,q:x.q,m,t:Date.now()})}));delete S.plan[d];save()}
 function shiftWeek(n){const x=new Date((state.pw||planStart(today()))+'T12:00:00');x.setDate(x.getDate()+7*n);state.pw=dkey(x);render()}
-const GRP=[['veg','Vegetables','الخضار'],['fruit','Fruit','الفاكهة'],['meat','Meat, poultry & fish','لحوم وفراخ وسمك'],['dairy','Dairy & eggs','ألبان وبيض'],['grain','Bread, rice & pasta','عيش ورز ومكرونة'],['pantry','Pantry','بقالة']];
-function groceries(){const agg={};weekDays().forEach(d=>{const p=S.plan[d]||{};MEALS.forEach(([m])=>(p[m]||[]).forEach(x=>{const f=byId(x.id);if(!f||!f.i)return;f.i.forEach(([n,g])=>{agg[n]=(agg[n]||0)+g*x.q})}))});return agg}
 function vPlan(){planMergeToday();if(!state.pw)state.pw=planStart(today());const days=weekDays();const e=new Date(days[6]+'T12:00:00'),s=new Date(days[0]+'T12:00:00');
  const rng=s.toLocaleDateString(LOC,{day:'numeric',month:'short'})+' - '+e.toLocaleDateString(LOC,{day:'numeric',month:'short'});
- let h=`<h1>${state.pv==='plan'?t('Meal plan','خطة الأسبوع'):t('Shopping list','قايمة المشتريات')}</h1>
- <div class="seg"><button data-pv="plan" class="${state.pv==='plan'?'on':''}">${t('Plan','الخطة')}</button><button data-pv="shop" class="${state.pv==='shop'?'on':''}">${t('Shopping list','قايمة المشتريات')}</button></div>
+ let h=`<h1>${t('Meal plan','خطة الأسبوع')}</h1>
  <div class="dn"><button class="icon" id="wp" aria-label="${t('Previous week','الأسبوع اللي فات')}">${AR?'›':'‹'}</button><b>${rng}</b><button class="icon" id="wn" aria-label="${t('Next week','الأسبوع الجاي')}">${AR?'‹':'›'}</button></div>`;
- if(state.pv==='plan'){
-  days.forEach(d=>{const its=planItems(d);const tk=its.reduce((a,x)=>{const f=byId(x.id);return a+(f?f.k*x.q:0)},0);
+ days.forEach(d=>{const its=planItems(d);const tk=its.reduce((a,x)=>{const f=byId(x.id);return a+(f?f.k*x.q:0)},0);
    h+=`<div class="card"><div class="row"><b>${d===today()?t('Today')+' · ':''}${dayLbl(d)}</b><span class="small">${d<today()?t('Past day','يوم فات')+(its.length?' · ':''):''}${its.length?nu(Math.round(tk))+' '+t('kcal'):''}</span></div>`;
    MEALS.forEach(([m,n,em])=>{const mi=its.filter(x=>x.m===m);
     h+=`<div class="row" style="margin-top:8px"><span class="small">${em} ${n}</span>${d<today()?'':`<button class="icon" style="width:30px;height:30px;font-size:17px" data-pa="${d}|${m}" aria-label="${t('Add to plan','أضف للخطة')}">+</button>`}</div>`;
     mi.forEach(x=>{const f=byId(x.id);if(!f)return;h+=`<div class="it"><div class="n">${esc(dn(f))}<small>${fmt(x.q)} × ${esc(ds(f))}</small></div><div class="k">${nu(Math.round(f.k*x.q))}</div><button class="x" data-pd="${d}|${m}|${x.i}" aria-label="${t('Delete')}">✕</button></div>`})});
    h+=`</div>`});
   h+=`<p class="small" style="text-align:center">${t('Tip: star dishes in Add, then tap the Favorites chip to build your week fast.','نصيحة: حط نجمة على الأكلات في صفحة أضف، وبعدين افتح المفضلة وابني أسبوعك بسرعة.')}</p>`;
- }else{
-  const agg=groceries();const keys=Object.keys(agg);
-  if(!keys.length)h+=`<div class="empty">${t('Plan some meals first and your shopping list will appear here.','حط وجبات في الخطة الأول وقايمة المشتريات هتظهر هنا.')}</div>`;
-  else{GRP.forEach(([g,en,ar])=>{const ks=keys.filter(k=>(ING[k]||['','pantry'])[1]===g).sort((a,b)=>ingName(a).localeCompare(ingName(b),LOC));if(!ks.length)return;
-    const ck=k=>!!S.checked[state.pw+'|'+k];ks.sort((a,b)=>ck(a)-ck(b));
-    h+=`<h2>${t(en,ar)}</h2><div class="card">`+ks.map(k=>`<label class="chk ${ck(k)?'done':''}"><input type="checkbox" data-ck="${esc(k)}" ${ck(k)?'checked':''}><span class="n">${esc(ingName(k))}</span><span class="k">${amt(k,agg[k])}</span></label>`).join('')+`</div>`});
-   h+=`<div class="two"><button class="btn" id="sh">${t('Share list','شارك القايمة')}</button><button class="btn ghost" id="cc2">${t('Clear ticks','امسح العلامات')}</button></div><p class="small" style="text-align:center">${t('Amounts are estimates from the recipes, rounded.','الكميات تقديرية من الوصفات ومقرّبة.')}</p>`}
- }
  $('#app').innerHTML=h;
- document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{state.pv=b.dataset.pv;vPlan()});
  $('#wp').onclick=()=>shiftWeek(-1);$('#wn').onclick=()=>shiftWeek(1);
  document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const[d,m]=b.dataset.pa.split('|');if(d<today()){alert(PASTMSG());return}state.target={date:d,meal:m};state.tab='add';render();scrollTo(0,0)});
  document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const[d,m,i]=b.dataset.pd.split('|');if(d===today()){S.log[d].splice(+i,1)}else{S.plan[d][m].splice(+i,1)}save();vPlan()});
- document.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const k=state.pw+'|'+c.dataset.ck;if(c.checked)S.checked[k]=1;else delete S.checked[k];save();const y=scrollY;vPlan();scrollTo(0,y)});
- const sh=$('#sh');if(sh)sh.onclick=()=>{const agg=groceries();let txt=t('Shopping list','قايمة المشتريات')+'\n';GRP.forEach(([g,en,ar])=>{const ks=Object.keys(agg).filter(k=>(ING[k]||['','pantry'])[1]===g);if(ks.length)txt+='\n'+t(en,ar)+'\n'+ks.map(k=>'- '+ingName(k)+': '+amt(k,agg[k])).join('\n')+'\n'});
-  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert(t('Copied','اتنسخت')))};
- const c2=$('#cc2');if(c2)c2.onclick=()=>{Object.keys(S.checked).filter(k=>k.startsWith(state.pw+'|')).forEach(k=>delete S.checked[k]);save();vPlan()};
+
 }
 const _vSet=vSet;vSet=function(){_vSet();const m=localStorage.getItem('saraty.theme')||'system';const c=document.createElement('div');c.className='card';
  c.innerHTML=`<b>${t('Theme','المظهر')}</b><div class="seg">${[['system',t('System','تلقائي (النظام)')],['light',t('Light','فاتح')],['dark',t('Dark','داكن')]].map(([k,n])=>`<button data-th="${k}" class="${m===k?'on':''}">${n}</button>`).join('')}</div>`;
