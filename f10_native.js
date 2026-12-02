@@ -39,3 +39,10 @@ window.NATIVE_SYNC=function(R){
 window.NATIVE_TEST=function(){return window.NATIVE_ASK().then(function(ok){if(!ok)return;var x=tx('w');return P.schedule({notifications:[{id:9001,title:x.title,body:x.body,channelId:'saraty-rem',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:false}}]}).then(function(){alert(T('هيجيلك إشعار بعد ٥ ثواني. اقفل التطبيق وجرّب.','A test notification comes in 5 seconds. Close the app to try it.'))})})};
 /* Re-sync once when the app opens */
 })();
+/* Google sign-in inside the app: a WebView cannot do the Google popup, so sign in in the phone's browser and come back through saraty-en://auth */
+(function(){var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;
+ var PAGE='https://zaki88-ahmed.github.io/saraty-en/native-auth.html';
+ window.NATIVE_SIGNIN_OPEN=function(){var l=localStorage.getItem('saraty.lang')==='ar'?'ar':'en';location.href=PAGE+'?hl='+l+'&t='+Date.now()};
+ function handle(u){try{if(!u||u.indexOf('saraty-en://auth')!==0)return;var q=new URLSearchParams(u.split('?')[1]||'');var it=q.get('it'),at=q.get('at');if(!it&&!at){window.SIGNIN_FAIL&&window.SIGNIN_FAIL();return}window.SIGNIN_CRED&&window.SIGNIN_CRED(it,at)}catch(e){}}
+ if(A){try{A.addListener('appUrlOpen',function(e){handle(e&&e.url)})}catch(e){}try{A.getLaunchUrl().then(function(r){handle(r&&r.url)}).catch(function(){})}catch(e){}}
+})();
