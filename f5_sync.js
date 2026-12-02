@@ -1,5 +1,5 @@
 /* Google sign-in + cross-device sync (Firebase Spark). Offline-first: the app never needs it. SDK loads only after the user taps sign in or when already signed in. The Gemini key (saraty.gk) is never read or synced. */
-window.BUILD='v61 · 1.8.8';
+window.BUILD='v62 · 1.8.9';
 (window.INIT=window.INIT||[]).push(function(){
 const FB={apiKey:'AIzaSyA0ngwg2jbDDlxZYry4Zc2jZNuaaT46jUY',authDomain:'saraty-39a17.firebaseapp.com',projectId:'saraty-39a17',appId:'1:175322509775:web:f38c2e4479747e9e7da2ba',messagingSenderId:'175322509775'};
 const V='10.12.5',BASE='https://www.gstatic.com/firebasejs/'+V+'/',MK='saraty.sync',MAXB=800000;
@@ -10,7 +10,9 @@ let M=rd(),sdk=null,user=null,busy=false,applying=false,timer=null,msg='',err=''
 const _si=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){_si.call(this,k,v);if(this===localStorage&&k===KEY&&!applying&&M.uid){M.dirty=Date.now();_si.call(localStorage,MK,JSON.stringify(M));sched()}};
 function sched(){clearTimeout(timer);timer=setTimeout(()=>{sync(false)},4000)}
-async function load(){if(sdk)return sdk;const [a,au,fs]=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]);
+let lp=null;
+function load(){if(sdk)return Promise.resolve(sdk);if(!lp)lp=load0().catch(e=>{lp=null;throw e});return lp}
+async function load0(){if(sdk)return sdk;const [a,au,fs]=await Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]);
  const app=a.initializeApp(FB);const auth=au.getAuth(app);let db;try{db=fs.initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}catch(e){db=fs.getFirestore(app)}sdk={a,au,fs,app,auth,db};
  au.onAuthStateChanged(auth,u=>{user=u;if(u&&window.WELCOME_HIDE)window.WELCOME_HIDE();if(u){if(M.uid!==u.uid){M={uid:u.uid,email:u.email||''}}M.pend=0;wr(M);draw();sync(true)}else{draw()}});if(M.pend){try{au.getRedirectResult(auth).then(r=>{if(!r&&!auth.currentUser){M.pend=0;wr(M);draw()}}).catch(e=>{M.pend=0;wr(M);err=X('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String((e&&e.code)||e).slice(0,60);draw()})}catch(e){}}return sdk}
 const ref=()=>sdk.fs.doc(sdk.db,'users',user.uid);
@@ -38,9 +40,10 @@ async function sync(first){if(!user||busy||!navigator.onLine||M.delp)return;busy
  }catch(e){ecode=String((e&&e.code)||(e&&e.message)||e).slice(0,40);err=(e&&e.code==='permission-denied')?X('مفيش صلاحية. سجّل خروج وادخل تاني.','Permission denied. Sign out and in again.'):(navigator.onLine?X('المزامنة فشلت: ','Sync failed: ')+String((e&&e.message)||e).slice(0,80):X('مفيش إنترنت. هتتزامن لما يرجع.','Offline. It will sync when you are back online.'))}
  busy=false;if(err&&navigator.onLine&&user){clearTimeout(timer);timer=setTimeout(()=>{sync(false)},60000)}draw()}
 let lbusy=false;
+document.addEventListener('pointerdown',e=>{try{if(!sdk&&e.target&&e.target.closest&&e.target.closest('#li,#wl-g,#pgi'))load().catch(()=>{})}catch(x){}},true);
 window.SIGNIN_PRELOAD=()=>{if(navigator.onLine===false)return;load().catch(()=>{})};
-function login(){if(lbusy)return;err='';msg='';lbusy=true;const ready=!!sdk;const bt=document.getElementById('li');if(bt)bt.disabled=true;
- const done=()=>{lbusy=false;draw()};
+function login(){if(lbusy)return;err='';msg=X('بفتح جوجل...','Opening Google...');lbusy=true;const ready=!!sdk;const bt=document.getElementById('li');if(bt)bt.disabled=true;try{draw()}catch(e){}
+ const done=()=>{lbusy=false;msg='';draw()};
  const prov=()=>new sdk.au.GoogleAuthProvider();
  const bad=e=>{ecode=String((e&&e.code)||(e&&e.message)||e).slice(0,40);err=(e&&e.code)?X('تسجيل الدخول ما تمش: ','Sign-in failed: ')+String(e.code).slice(0,60):X('مقدرتش أحمّل تسجيل جوجل. اتأكد من الإنترنت وجرّب تاني.','Could not load Google sign-in. Check your internet and try again.');done()};
  const blocked=()=>{ecode='popup-blocked';err=X('المتصفح منع نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة للموقع ودوس "سجّل بجوجل" تاني، أو كمّل كضيف من غير حساب.','The browser blocked the sign-in window. Allow pop-ups for this site and tap Sign in with Google again, or continue as guest without an account.');done()};
