@@ -130,18 +130,21 @@ async function gModels(key,force){let c=null;try{c=JSON.parse(localStorage.getIt
  const l=[...fl.slice(0,2),...lt.slice(0,2)];if(!l.length)throw gErr('other','no model');
  localStorage.setItem(GML,JSON.stringify({t:Date.now(),l}));return l}
 window.GEM_BACKOFF=window.GEM_BACKOFF||[1200,2500];
-async function gemCall(key,body){
+async function gemCall(key,body,opt){opt=opt||{};
  let list=await gModels(key),last=null,tried=0;
+ if(opt.fast){const lite=list.filter(n=>/lite$/.test(n)),full=list.filter(n=>!/lite$/.test(n));list=[...lite,...full]}
+ try{const g=localStorage.getItem('saraty.gmok');if(g&&list.includes(g))list=[g,...list.filter(n=>n!==g)]}catch(e){}
+ const bo=opt.backoff||window.GEM_BACKOFF;
  for(const m of list){
-  for(let a=0;a<=window.GEM_BACKOFF.length;a++){
-   tried++;let r;try{r=await window.GEM_FT(GKB+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)},13000)}catch(e){if(window.GEM_SIGNAL&&window.GEM_SIGNAL.aborted)throw e;if(e&&e.gemTimeout){last=gErr('timeout','no answer in 13 s from '+m);break}last=gErr('net','',m+': '+String(e&&e.message||e));break}
+  for(let a=0;a<=bo.length;a++){
+   tried++;let r;let bd=body;if(opt.noThink&&/gemini-2\.5/.test(m))bd=Object.assign({},body,{generationConfig:Object.assign({},body.generationConfig,{thinkingConfig:{thinkingBudget:0}})});try{r=await window.GEM_FT(GKB+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(bd)},opt.reqMs||13000)}catch(e){if(window.GEM_SIGNAL&&window.GEM_SIGNAL.aborted)throw e;if(e&&e.gemTimeout){last=gErr('timeout','no answer in 13 s from '+m);break}last=gErr('net','',m+': '+String(e&&e.message||e));break}
    const j=await r.json().catch(()=>({}));
-   if(r.ok){const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts.map(p=>p.text||'').join('');if(t)return t;last=gErr('other','empty answer from '+m);break}
+   if(r.ok){const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts.map(p=>p.text||'').join('');if(t){try{localStorage.setItem('saraty.gmok',m)}catch(e){}return t}last=gErr('other','empty answer from '+m);break}
    const det='HTTP '+r.status+' ('+m+')'+((j.error&&j.error.message)?': '+String(j.error.message).slice(0,100):'');
    if(r.status===400||r.status===401||r.status===403){if(/api key|api_key|key not valid|permission|unauth/i.test(det)||r.status!==400)throw gErr('key',det);last=gErr('other',det);break}
    if(r.status===404){try{localStorage.removeItem(GML)}catch(e){}last=gErr('other',det);break}
    if(r.status===429){last=gErr('quota',det);break}
-   last=gErr('busy',det);if(a<window.GEM_BACKOFF.length)await new Promise(ok=>setTimeout(ok,window.GEM_BACKOFF[a]))}
+   last=gErr('busy',det);if(a<bo.length)await new Promise(ok=>setTimeout(ok,bo[a]))}
  }
  if(last){last.tried=tried;throw last}throw gErr('other','no result')}
 window.gemCall=gemCall;
