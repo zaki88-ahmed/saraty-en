@@ -175,3 +175,4 @@ nav button.on::before{height:4px;width:32px;background:#0f766e}
 #welcome .wl-p{margin:8px 0 0;font-size:12.5px;color:var(--m);line-height:1.6}
 #welcome .wl-p a{color:var(--gt)}
 .chrows{grid-template-columns:repeat(7,minmax(0,1fr))}.chrows .chrow{padding:4px 0;min-width:0}.chrows .chd{font-size:10px;white-space:nowrap}
+.askai{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 10px;padding:10px 14px;border:1.5px solid var(--g);border-radius:14px;background:var(--c);color:var(--t);font:inherit;text-align:start;cursor:pointer;box-shadow:var(--sh)}.askai span{font-size:22px}.askai b{color:var(--gt);font-size:16px}.askai small{color:var(--m);margin-inline-start:auto;font-size:12px;text-align:end}
