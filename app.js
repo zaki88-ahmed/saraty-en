@@ -128,12 +128,13 @@ function planStart(d){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.
 function weekDays(){const s=state.pw||planStart(today());return [...Array(7)].map((_,i)=>{const x=new Date(s+'T12:00:00');x.setDate(x.getDate()+i);return dkey(x)})}
 const PASTMSG=()=>t('You can only plan for today or a future day.','تقدر تخطط لليوم أو لأيام جاية بس.');
 function planDaysOk(){const x=new Date(today()+'T12:00:00');return [...Array(14)].map((_,i)=>{const y=new Date(x);y.setDate(y.getDate()+i);return dkey(y)})}
-function planAdd(d,m,id,q){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<today()){alert(PASTMSG());return false}S.plan[d]=S.plan[d]||{};(S.plan[d][m]=S.plan[d][m]||[]).push({id,q});save();return true}
-function planItems(d){const o=[];const p=S.plan[d]||{};MEALS.forEach(([m])=>(p[m]||[]).forEach((x,i)=>o.push({m,i,d,...x})));return o}
+function planAdd(d,m,id,q){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<today()){alert(PASTMSG());return false}if(d===today()){const f=byId(id);if(!f)return false;(S.log[d]=S.log[d]||[]).push({id:f.id,n:f.n,s:f.s,k:f.k,p:f.p,cb:f.cb,f:f.f,q,m,t:Date.now()});save();return true}S.plan[d]=S.plan[d]||{};(S.plan[d][m]=S.plan[d][m]||[]).push({id,q});save();return true}
+function planItems(d){const o=[];if(d===today()){(S.log[d]||[]).forEach((x,i)=>o.push({m:x.m||'s',i,d,id:x.id,q:x.q}));return o}const p=S.plan[d]||{};MEALS.forEach(([m])=>(p[m]||[]).forEach((x,i)=>o.push({m,i,d,...x})));return o}
+function planMergeToday(){const d=today(),p=S.plan&&S.plan[d];if(!p||!Object.keys(p).length)return;MEALS.forEach(([m])=>(p[m]||[]).forEach(x=>{const f=byId(x.id);if(f)(S.log[d]=S.log[d]||[]).push({id:f.id,n:f.n,s:f.s,k:f.k,p:f.p,cb:f.cb,f:f.f,q:x.q,m,t:Date.now()})}));delete S.plan[d];save()}
 function shiftWeek(n){const x=new Date((state.pw||planStart(today()))+'T12:00:00');x.setDate(x.getDate()+7*n);state.pw=dkey(x);render()}
 const GRP=[['veg','Vegetables','الخضار'],['fruit','Fruit','الفاكهة'],['meat','Meat, poultry & fish','لحوم وفراخ وسمك'],['dairy','Dairy & eggs','ألبان وبيض'],['grain','Bread, rice & pasta','عيش ورز ومكرونة'],['pantry','Pantry','بقالة']];
-function groceries(){const agg={};weekDays().forEach(d=>planItems(d).forEach(x=>{const f=byId(x.id);if(!f||!f.i)return;f.i.forEach(([n,g])=>{agg[n]=(agg[n]||0)+g*x.q})}));return agg}
-function vPlan(){if(!state.pw)state.pw=planStart(today());const days=weekDays();const e=new Date(days[6]+'T12:00:00'),s=new Date(days[0]+'T12:00:00');
+function groceries(){const agg={};weekDays().forEach(d=>{const p=S.plan[d]||{};MEALS.forEach(([m])=>(p[m]||[]).forEach(x=>{const f=byId(x.id);if(!f||!f.i)return;f.i.forEach(([n,g])=>{agg[n]=(agg[n]||0)+g*x.q})}))});return agg}
+function vPlan(){planMergeToday();if(!state.pw)state.pw=planStart(today());const days=weekDays();const e=new Date(days[6]+'T12:00:00'),s=new Date(days[0]+'T12:00:00');
  const rng=s.toLocaleDateString(LOC,{day:'numeric',month:'short'})+' - '+e.toLocaleDateString(LOC,{day:'numeric',month:'short'});
  let h=`<h1>${state.pv==='plan'?t('Meal plan','خطة الأسبوع'):t('Shopping list','قايمة المشتريات')}</h1>
  <div class="seg"><button data-pv="plan" class="${state.pv==='plan'?'on':''}">${t('Plan','الخطة')}</button><button data-pv="shop" class="${state.pv==='shop'?'on':''}">${t('Shopping list','قايمة المشتريات')}</button></div>
@@ -158,7 +159,7 @@ function vPlan(){if(!state.pw)state.pw=planStart(today());const days=weekDays();
  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{state.pv=b.dataset.pv;vPlan()});
  $('#wp').onclick=()=>shiftWeek(-1);$('#wn').onclick=()=>shiftWeek(1);
  document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const[d,m]=b.dataset.pa.split('|');if(d<today()){alert(PASTMSG());return}state.target={date:d,meal:m};state.tab='add';render();scrollTo(0,0)});
- document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const[d,m,i]=b.dataset.pd.split('|');S.plan[d][m].splice(+i,1);save();vPlan()});
+ document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const[d,m,i]=b.dataset.pd.split('|');if(d===today()){S.log[d].splice(+i,1)}else{S.plan[d][m].splice(+i,1)}save();vPlan()});
  document.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const k=state.pw+'|'+c.dataset.ck;if(c.checked)S.checked[k]=1;else delete S.checked[k];save();const y=scrollY;vPlan();scrollTo(0,y)});
  const sh=$('#sh');if(sh)sh.onclick=()=>{const agg=groceries();let txt=t('Shopping list','قايمة المشتريات')+'\n';GRP.forEach(([g,en,ar])=>{const ks=Object.keys(agg).filter(k=>(ING[k]||['','pantry'])[1]===g);if(ks.length)txt+='\n'+t(en,ar)+'\n'+ks.map(k=>'- '+ingName(k)+': '+amt(k,agg[k])).join('\n')+'\n'});
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>alert(t('Copied','اتنسخت')))};
@@ -172,6 +173,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTh
 const lb=document.getElementById('lang');if(lb){lb.textContent=AR?'English':'العربية';lb.onclick=()=>{localStorage.setItem(LK,AR?'en':'ar');location.reload()}}
 
 try{migrateOld()}catch(e){}
+try{planMergeToday()}catch(e){}
 render();initExtras();
 if('serviceWorker'in navigator){
  let refreshing=false;const wasControlled=!!navigator.serviceWorker.controller;
